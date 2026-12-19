@@ -2,6 +2,8 @@
 
 **One inbox for your projects, businesses and domains. Self-hosted, AI-assisted, and always under your control.**
 
+An open-source project by [Bedini Labs](https://bedinilabs.com).
+
 Managing email across several domains can get expensive surprisingly quickly. Every new project may need its own addresses for support, sales and general inquiries. Traditional hosted email services can charge per mailbox or user, while juggling separate inboxes makes it harder to keep up with conversations.
 
 MailTandem offers a different approach: receive mail through Cloudflare, bring your addresses together in one self-hosted web inbox, and send through your preferred SMTP provider. Add an AI assistant to help you keep track of what matters, prepare responses and manage correspondence from Telegram.
