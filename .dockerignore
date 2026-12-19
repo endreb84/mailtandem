@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!LICENSE
+!package.json
+!package-lock.json
+!src/
+!src/**
+!public/
+!public/**
+!views/
+!views/**

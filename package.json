@@ -1,0 +1,30 @@
+{
+  "name": "mailtandem",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted email. AI assistance. Human control.",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --import ./test/test-env.js --test test/*.test.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.22.3",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.8"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "overrides": {
+    "proxy-addr": "^2.0.8",
+    "body-parser": "^1.20.9",
+    "qs": "^6.16.1",
+    "semver": "^7.8.6"
+  },
+  "license": "MIT",
+  "author": "Bedini Labs"
+}

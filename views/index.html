@@ -1,0 +1,2093 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MailTandem</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* ------------------------------------------------------------------
+     Design tokens. Light by default, dark via prefers-color-scheme
+     (an explicit data-theme="light" on <html> still forces light).
+     The older token names (--bg-raised, --bg-accent, ...) are kept as
+     aliases so any inline style that still uses them keeps working.
+     ------------------------------------------------------------------ */
+  :root {
+    color-scheme: light dark;
+    --bg: #f3f4f7;
+    --surface: #ffffff;
+    --surface-2: #f8f9fb;
+    --hover: #f1f2f6;
+    --selected: #ecedff;
+    --text: #14161b;
+    --text-2: #3d4250;
+    --muted: #6b7180;
+    --faint: #9a9fac;
+    --border: #e6e8ee;
+    --border-strong: #d7dae2;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-soft: #eef0ff;
+    --accent-fg: #ffffff;
+    --danger: #d92d20;
+    --danger-soft: #fef3f2;
+    --warning: #b54708;
+    --success: #067647;
+    --ring: rgba(79, 70, 229, .25);
+
+    --mailbox-sam-accent: #7c3aed;
+    --mailbox-sam-tint: rgba(124, 58, 237, .08);
+    --mailbox-info-accent: #0e7c72;
+    --mailbox-info-tint: rgba(14, 124, 114, .09);
+
+    --avatar-palette-0: #4f46e5;
+    --avatar-palette-1: #0f766e;
+    --avatar-palette-2: #b45309;
+    --avatar-palette-3: #be185d;
+    --avatar-palette-4: #1d4ed8;
+    --avatar-palette-5: #7c3aed;
+    --avatar-palette-6: #15803d;
+    --avatar-palette-7: #b91c1c;
+
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --shadow-xs: 0 1px 2px rgba(16, 24, 40, .05);
+    --shadow-sm: 0 1px 3px rgba(16, 24, 40, .07), 0 1px 2px rgba(16, 24, 40, .04);
+    --shadow-md: 0 8px 24px rgba(16, 24, 40, .10), 0 2px 6px rgba(16, 24, 40, .05);
+    --shadow-lg: 0 24px 48px rgba(16, 24, 40, .18), 0 4px 12px rgba(16, 24, 40, .06);
+
+    --rail-width: 228px;
+    --list-width: 360px;
+    --sam-width: 360px;
+    --reading-width: 820px;
+
+    /* legacy aliases */
+    --bg-raised: var(--surface-2);
+    --bg-hover: var(--hover);
+    --bg-accent: var(--accent-soft);
+    --danger-bg: var(--danger-soft);
+    --btn-bg: var(--accent);
+    --btn-text: var(--accent-fg);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c0d10;
+      --surface: #15171c;
+      --surface-2: #1b1e24;
+      --hover: #20232a;
+      --selected: #252946;
+      --text: #eceef3;
+      --text-2: #c4c8d2;
+      --muted: #8d93a1;
+      --faint: #676d7b;
+      --border: #262931;
+      --border-strong: #343843;
+      --accent: #8b85ff;
+      --accent-hover: #a19cff;
+      --accent-soft: rgba(139, 133, 255, .14);
+      --accent-fg: #0c0d10;
+      --danger: #ff6b5e;
+      --danger-soft: rgba(255, 107, 94, .12);
+      --warning: #f5a524;
+      --success: #3ccf91;
+      --ring: rgba(139, 133, 255, .35);
+      --mailbox-sam-accent: #b79cff;
+      --mailbox-sam-tint: rgba(167, 139, 250, .13);
+      --mailbox-info-accent: #2dd4bf;
+      --mailbox-info-tint: rgba(45, 212, 191, .11);
+      --avatar-palette-0: #8b85ff;
+      --avatar-palette-1: #2dd4bf;
+      --avatar-palette-2: #f5a524;
+      --avatar-palette-3: #f472b6;
+      --avatar-palette-4: #60a5fa;
+      --avatar-palette-5: #b79cff;
+      --avatar-palette-6: #4ade80;
+      --avatar-palette-7: #f87171;
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, .4);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, .45);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, .5);
+      --shadow-lg: 0 24px 48px rgba(0, 0, 0, .6);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-size: 14px; line-height: 1.45; margin: 0; height: 100vh; height: 100dvh; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  }
+  * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  button, input, select, textarea { font-family: inherit; }
+  svg { display: block; flex-shrink: 0; }
+  kbd {
+    font-family: inherit; font-size: 11px; font-weight: 600; color: var(--muted);
+    border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 5px;
+    padding: 0 5px; line-height: 16px; background: var(--surface);
+  }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Buttons ---------------------------------------------------------- */
+  .btn, .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 34px; padding: 0 12px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+    font-size: 13px; font-weight: 550; cursor: pointer; white-space: nowrap; text-decoration: none;
+    transition: background .12s ease, border-color .12s ease, color .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover, .icon-btn:hover { background: var(--hover); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); box-shadow: var(--shadow-xs); }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--border-strong)); }
+  .btn-danger:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn.ghost, .icon-btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.ghost:hover, .icon-btn.ghost:hover { background: var(--hover); color: var(--text); }
+  .icon-btn.square { width: 34px; padding: 0; }
+  .btn-sam { background: var(--mailbox-sam-accent); border-color: var(--mailbox-sam-accent); color: #fff; }
+  .btn-sam:hover { filter: brightness(1.08); background: var(--mailbox-sam-accent); }
+  button:disabled { cursor: wait; opacity: .6; }
+
+  /* App shell -------------------------------------------------------- */
+  .app { display: flex; height: 100%; }
+
+  #rail {
+    width: var(--rail-width); flex-shrink: 0; display: flex; flex-direction: column;
+    padding: 14px 10px 12px; gap: 2px; overflow-y: auto; background: var(--bg);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; min-width: 0; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0; display: grid; place-items: center;
+    color: #fff; background: linear-gradient(140deg, #6366f1 0%, #7c3aed 100%);
+    box-shadow: 0 4px 10px rgba(99, 102, 241, .3);
+  }
+  .brand-name { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+  .brand-name strong { font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
+  .brand-name span { font-size: 12px; color: var(--muted); }
+  .btn-compose { width: 100%; min-height: 38px; margin-bottom: 10px; font-size: 13.5px; }
+  .rail-label {
+    font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--faint); padding: 14px 10px 6px;
+  }
+  #mailbox-filter { display: flex; flex-direction: column; gap: 2px; }
+  .rail-item, .filter-tab {
+    position: relative; display: flex; align-items: center; gap: 10px; width: 100%;
+    min-height: 34px; padding: 0 10px; border: 0; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-2); font-size: 13.5px; font-weight: 500;
+    cursor: pointer; text-align: left; transition: background .12s ease, color .12s ease;
+  }
+  .rail-item svg, .filter-tab svg { color: var(--muted); }
+  .rail-item:hover, .filter-tab:hover { background: var(--hover); color: var(--text); }
+  .filter-tab.active {
+    background: var(--surface); color: var(--text); font-weight: 600;
+    box-shadow: 0 0 0 1px var(--border), var(--shadow-xs);
+  }
+  .filter-tab.active svg { color: var(--accent); }
+  .rail-item .label, .filter-tab .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mb-dot { width: 16px; height: 16px; display: grid; place-items: center; flex-shrink: 0; }
+  .mb-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .mb-dot.mailbox-sam::before { background: var(--mailbox-sam-accent); }
+  .mb-dot.mailbox-info::before { background: var(--mailbox-info-accent); }
+  .nav-count { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .filter-tab.active .nav-count { color: var(--accent); }
+  #outbound-count {
+    display: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+    background: var(--accent); color: var(--accent-fg); font-size: 11px; font-weight: 700;
+    align-items: center; justify-content: center; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  #outbound-count.show { display: inline-flex; }
+  .rail-spacer { flex: 1; min-height: 12px; }
+
+  main {
+    flex: 1; display: flex; min-width: 0; min-height: 0; position: relative; overflow: hidden;
+    margin: 8px 8px 8px 0; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+  }
+
+  /* Conversation list ------------------------------------------------ */
+  #sidebar {
+    width: var(--list-width); flex-shrink: 0; border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0; background: var(--surface); z-index: 2;
+  }
+  .list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 18px 18px 10px; }
+  .list-head h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.015em; }
+  #list-meta { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  #search-bar {
+    display: flex; align-items: center; gap: 8px; margin: 0 14px 8px; padding: 0 10px;
+    height: 36px; border: 1px solid var(--border); border-radius: var(--radius-md);
+    background: var(--surface-2); color: var(--muted); flex-shrink: 0;
+    transition: border-color .12s ease, box-shadow .12s ease, background .12s ease;
+  }
+  #search-bar:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); background: var(--surface); }
+  #search-input {
+    flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text);
+    font-size: 13.5px; padding: 0; height: 100%;
+  }
+  #search-input:focus-visible { outline: none; }
+  #search-input::-webkit-search-cancel-button { cursor: pointer; }
+  #search-bar:focus-within kbd, #search-input:not(:placeholder-shown) ~ kbd { display: none; }
+  #search-status { font-size: 12px; color: var(--muted); padding: 0 18px 8px; flex-shrink: 0; }
+
+  #list { flex: 1; overflow-y: auto; min-height: 0; padding: 2px 8px 12px; }
+  .thread-item {
+    position: relative; display: flex; gap: 12px; align-items: flex-start;
+    padding: 11px 12px 11px 16px; border-radius: var(--radius-md); cursor: pointer;
+    transition: background .1s ease;
+  }
+  .thread-item + .thread-item { margin-top: 1px; }
+  .thread-item:hover { background: var(--hover); }
+  .thread-item.active, .thread-item.active:hover { background: var(--selected); }
+  .thread-item:focus-visible { outline-offset: -2px; }
+  .thread-item.unread::before {
+    content: ""; position: absolute; left: 5px; top: 26px; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--accent);
+  }
+  .thread-item .thread-main { min-width: 0; flex: 1; }
+  .thread-item .row1 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .thread-item .who-email {
+    font-size: 13px; color: var(--text-2); font-weight: 500;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+  }
+  .thread-item .when { color: var(--muted); font-size: 12px; white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .thread-item .row2 { display: flex; align-items: center; gap: 8px; margin-top: 2px; min-width: 0; }
+  .thread-item .subj {
+    flex: 1; min-width: 0; font-size: 13.5px; color: var(--text-2);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .thread-item.unread .who-email, .thread-item.unread .subj { color: var(--text); font-weight: 650; }
+  .thread-item.unread .when { color: var(--accent); font-weight: 600; }
+  .thread-item .snippet {
+    color: var(--muted); font-size: 12.5px; margin-top: 4px; line-height: 1.45;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word;
+  }
+  .thread-item .snippet mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); font-weight: 600; border-radius: 3px; padding: 0 1px; }
+  .thread-item .delete-btn {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    width: 30px; height: 30px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); cursor: pointer; box-shadow: var(--shadow-sm);
+    display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none;
+    transition: opacity .12s ease;
+  }
+  .thread-item:hover .delete-btn, .thread-item .delete-btn:focus-visible { opacity: 1; pointer-events: auto; }
+  .thread-item .delete-btn:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .list-empty { padding: 40px 20px; text-align: center; color: var(--muted); font-size: 13px; }
+
+  .mailbox-tag {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .05em; flex-shrink: 0;
+    padding: 2px 7px; border-radius: 999px; white-space: nowrap; line-height: 1.3;
+    color: var(--muted); background: var(--hover);
+  }
+  .mailbox-tag.mailbox-sam { color: var(--mailbox-sam-accent); background: var(--mailbox-sam-tint); }
+  .mailbox-tag.mailbox-info { color: var(--mailbox-info-accent); background: var(--mailbox-info-tint); }
+
+  .avatar {
+    --av: var(--avatar-palette-0);
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--av) 15%, var(--surface)); color: var(--av);
+    font-size: 12.5px; font-weight: 650; letter-spacing: .02em;
+  }
+  .avatar.sm { width: 32px; height: 32px; font-size: 11.5px; }
+  .avatar.xs { width: 20px; height: 20px; font-size: 9px; }
+
+  /* Reading pane ----------------------------------------------------- */
+  #view { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); }
+  #thread-header {
+    display: flex; align-items: center; gap: 12px; padding: 14px 20px 14px 24px;
+    border-bottom: 1px solid var(--border); flex-shrink: 0; min-height: 68px;
+  }
+  #thread-header .titles { min-width: 0; flex: 1; }
+  #thread-header .subj {
+    margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #thread-header .who { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; margin-top: 3px; min-width: 0; }
+  #thread-header .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .thread-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .back-btn { display: none; }
+  .mailbox-owner {
+    display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px;
+    border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+    background: var(--hover); color: var(--text-2);
+  }
+  .mailbox-owner.mailbox-sam { background: var(--mailbox-sam-tint); color: var(--mailbox-sam-accent); }
+  .mailbox-owner.mailbox-info { background: var(--mailbox-info-tint); color: var(--mailbox-info-accent); }
+  .mailbox-owner .mailbox-owner-email { display: none; }
+  .sam-toggle { gap: 7px; }
+  .sam-toggle svg { color: var(--mailbox-sam-accent); }
+  .sam-toggle[aria-expanded="true"] { background: var(--mailbox-sam-tint); border-color: color-mix(in srgb, var(--mailbox-sam-accent) 40%, transparent); color: var(--mailbox-sam-accent); }
+  .sam-toggle .sam-hint {
+    font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+    background: var(--mailbox-sam-tint); color: var(--mailbox-sam-accent);
+  }
+  .sam-toggle[aria-expanded="true"] .sam-hint { background: var(--surface); }
+
+  .thread-body { flex: 1; display: flex; min-height: 0; position: relative; }
+  .thread-main-col { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+  #messages { flex: 1; overflow-y: auto; padding: 20px 24px 24px; position: relative; background: var(--surface-2); container-type: inline-size; }
+  #messages > * { max-width: var(--reading-width); margin-left: auto; margin-right: auto; }
+
+  .msg {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    margin-bottom: 10px; box-shadow: var(--shadow-xs); overflow: hidden;
+  }
+  .msg.outbound { border-left: 3px solid var(--accent); }
+  .msg.error { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); border-left-color: var(--danger); }
+  .msg-head {
+    display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px 0; cursor: pointer;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .msg-head:focus-visible { outline-offset: -2px; }
+  .msg.collapsed .msg-head { padding-bottom: 14px; }
+  .msg.collapsed:hover { background: var(--hover); }
+  .msg-who { flex: 1; min-width: 0; }
+  .msg-line1 { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .msg-from { font-weight: 650; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msg-addr { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .msg-line2 { color: var(--muted); font-size: 12.5px; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .msg-snippet { display: none; color: var(--muted); font-size: 13px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .msg.collapsed .msg-line2 { display: none; }
+  .msg.collapsed .msg-snippet { display: block; }
+  .msg-side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+  .msg.collapsed .msg-side { flex-direction: row-reverse; align-items: center; gap: 8px; }
+  .msg-time { color: var(--muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .msg-content { padding: 12px 18px 18px 62px; }
+  .msg.collapsed .msg-content { display: none; }
+  .msg .body { white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; font-size: 14px; line-height: 1.6; color: var(--text); }
+  .msg-error {
+    display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px; padding: 8px 12px;
+    border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-size: 13px; font-weight: 500;
+  }
+  .sam-chip {
+    display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px;
+    border: 0; border-radius: 999px; background: var(--mailbox-sam-tint); color: var(--mailbox-sam-accent);
+    font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .sam-chip:hover { background: color-mix(in srgb, var(--mailbox-sam-accent) 18%, transparent); }
+
+  .attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .attachments:empty { display: none; }
+  .attachment-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    padding: 6px 10px; font-size: 12.5px; text-decoration: none; color: var(--text);
+    max-width: 260px; transition: background .12s ease, border-color .12s ease;
+  }
+  .attachment-chip svg { color: var(--muted); }
+  .attachment-chip:hover { background: var(--hover); border-color: var(--faint); }
+  .attachment-chip .fname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .attachment-chip .fsize { color: var(--muted); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .attachment-chip.pending { cursor: default; background: var(--surface-2); }
+  .attachment-chip .remove-btn {
+    border: none; background: transparent; color: var(--muted); cursor: pointer; display: flex; padding: 2px; flex-shrink: 0; border-radius: 4px;
+  }
+  .attachment-chip .remove-btn:hover { color: var(--danger); background: var(--danger-soft); }
+
+  /* Reply composer */
+  #composer { flex-shrink: 0; padding: 0 24px 18px; background: var(--surface-2); container-type: inline-size; }
+  /* The conversation column narrows when the Sam panel is open: adapt to the
+     column itself rather than the viewport. */
+  @container (max-width: 600px) {
+    .msg-addr, .sam-chip .chip-hint, .composer-hint { display: none; }
+    .msg-content { padding-left: 18px; }
+  }
+  .composer-dropzone { max-width: var(--reading-width); margin: 0 auto; }
+  .composer-card {
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm); transition: border-color .12s ease, box-shadow .12s ease;
+  }
+  .composer-card:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring), var(--shadow-sm); }
+  .dragover .composer-card, .composer-dropzone.dragover .composer-card { border-color: var(--accent); border-style: dashed; background: var(--accent-soft); }
+  .composer-from {
+    display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 16px;
+    border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--muted);
+  }
+  .composer-from label { font-weight: 500; }
+  .composer-from select {
+    flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text);
+    font-size: 13px; font-weight: 550; padding: 4px 2px; cursor: pointer; border-radius: 6px;
+  }
+  .composer-from select:hover { background: var(--hover); }
+  #reply-text {
+    display: block; width: 100%; border: 0; background: transparent; color: var(--text);
+    padding: 12px 16px 6px; font-size: 14px; line-height: 1.55;
+    min-height: 84px; max-height: 40vh; resize: none; field-sizing: content;
+  }
+  #reply-text:focus-visible { outline: none; }
+  .reply-attachments { padding: 0 16px; margin-top: 6px; }
+  .composer-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px 10px 10px; }
+  .composer-toolbar .left, .composer-toolbar .right { display: flex; align-items: center; gap: 10px; }
+  .composer-hint { font-size: 12px; color: var(--faint); }
+
+  #empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); padding: 24px; background: var(--surface-2); }
+  .empty-inner { text-align: center; max-width: 280px; }
+  .empty-icon {
+    width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 16px; display: grid; place-items: center;
+    background: var(--surface); border: 1px solid var(--border); color: var(--faint); box-shadow: var(--shadow-xs);
+  }
+  .empty-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .empty-sub { font-size: 13px; line-height: 1.5; }
+
+  /* Sam side panel --------------------------------------------------- */
+  #sam-panel {
+    width: var(--sam-width); flex-shrink: 0; display: none; flex-direction: column; min-height: 0;
+    border-left: 1px solid var(--border); background: var(--surface);
+  }
+  #view.sam-open #sam-panel { display: flex; }
+  .sam-panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 12px 12px 18px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .sam-panel-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .sam-badge {
+    width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0;
+    background: var(--mailbox-sam-tint); color: var(--mailbox-sam-accent);
+  }
+  .sam-panel-title .t { font-weight: 650; font-size: 14px; }
+  .sam-panel-title .s { font-size: 12px; color: var(--muted); }
+  #sam-panel-body { flex: 1; overflow-y: auto; padding: 14px 14px 20px; background: var(--surface-2); }
+  .sam-item { margin-bottom: 16px; }
+  .sam-item.flash .ai-analysis { box-shadow: 0 0 0 3px color-mix(in srgb, var(--mailbox-sam-accent) 35%, transparent); }
+  .sam-item-meta {
+    display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted);
+    margin: 0 2px 6px; min-width: 0;
+  }
+  .sam-item-meta .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; color: var(--text-2); }
+  .sam-item-meta .pill { margin-left: auto; }
+
+  .ai-analysis {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 12px 14px; font-size: 13px; line-height: 1.55; box-shadow: var(--shadow-xs);
+    transition: box-shadow .3s ease;
+  }
+  .ai-analysis.ai-state { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .ai-spinner {
+    width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid var(--mailbox-sam-tint); border-top-color: var(--mailbox-sam-accent);
+    animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .ai-spinner { animation: none; } }
+  details.ai-analysis > summary {
+    cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px;
+    font-weight: 600; color: var(--text); margin: -2px 0;
+  }
+  details.ai-analysis > summary::-webkit-details-marker { display: none; }
+  details.ai-analysis > summary::after {
+    content: ""; margin-left: auto; width: 7px; height: 7px; flex-shrink: 0;
+    border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
+    transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s ease;
+  }
+  details.ai-analysis[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+  details.ai-analysis[open] > summary { margin-bottom: 10px; }
+  .ai-summary-title { text-transform: capitalize; }
+  .ai-summary-hint {
+    font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+    background: var(--mailbox-sam-tint); color: var(--mailbox-sam-accent);
+  }
+  .ai-summary-text { margin: 0 0 12px; color: var(--text); }
+  .ai-analysis dl { margin: 12px 0 0; display: grid; grid-template-columns: 1fr; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .ai-analysis dl > div { min-width: 0; }
+  .ai-analysis dt { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 2px; }
+  .ai-analysis dd { margin: 0; color: var(--text-2); word-break: break-word; }
+  .meter { display: block; height: 5px; border-radius: 999px; background: var(--hover); margin-top: 5px; overflow: hidden; }
+  .meter > span { display: block; height: 100%; border-radius: inherit; background: var(--mailbox-sam-accent); }
+  .ai-reply {
+    margin-top: 4px; padding: 12px; border-radius: var(--radius-md);
+    background: var(--mailbox-sam-tint); border: 1px solid color-mix(in srgb, var(--mailbox-sam-accent) 18%, transparent);
+  }
+  .ai-reply-label {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+    color: var(--mailbox-sam-accent); font-weight: 650; font-size: 12px; margin-bottom: 6px;
+  }
+  .ai-reply-label .pill { margin-left: auto; }
+  .ai-reply-label:last-child { margin-bottom: 0; }
+  .ai-reply-text { white-space: pre-wrap; word-break: break-word; color: var(--text); font-size: 13px; line-height: 1.55; }
+  .ai-reply-actions { margin-top: 10px; }
+  .ai-analysis .ai-error { color: var(--danger); }
+  .ai-revision-history { margin-top: 10px; font-size: 12.5px; }
+  .ai-revision-history > summary { cursor: pointer; color: var(--muted); font-weight: 500; }
+  .ai-revision { margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); }
+  .ai-revision .ai-reply-label { color: var(--muted); margin-bottom: 2px; }
+  .ai-revision .ai-reply-text { color: var(--text-2); font-size: 12.5px; }
+  .use-reply-btn.copied { background: var(--surface); color: var(--mailbox-sam-accent); border-color: var(--mailbox-sam-accent); }
+
+  /* Operator notes (internal, never sent) ----------------------------- */
+  .operator-notes {
+    margin-top: 20px; margin-bottom: 8px; padding: 14px 16px;
+    border: 1px dashed color-mix(in srgb, var(--mailbox-sam-accent) 55%, transparent);
+    border-radius: var(--radius-lg); background: var(--mailbox-sam-tint);
+    font-size: 13.5px; line-height: 1.55;
+  }
+  .operator-notes-title {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-weight: 700; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--mailbox-sam-accent);
+    margin-bottom: 6px;
+  }
+  .operator-note { padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--mailbox-sam-accent) 16%, transparent); }
+  .operator-note:first-of-type { border-top: none; }
+  .operator-note .meta { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .operator-note .body { white-space: pre-wrap; word-break: break-word; }
+  .operator-note .sam-reply {
+    white-space: pre-wrap; word-break: break-word; margin-top: 6px; padding-left: 12px;
+    border-left: 2px solid var(--mailbox-sam-accent); color: var(--text-2);
+  }
+  .operator-note .attachments { margin-top: 8px; }
+  #operator-notes-body .operator-note { padding: 12px 14px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); }
+
+  /* Dialogs ---------------------------------------------------------- */
+  dialog {
+    border: 1px solid var(--border); border-radius: 18px; padding: 0;
+    width: min(640px, 94vw); max-height: min(88vh, 920px);
+    background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); overflow: hidden;
+  }
+  dialog[open] { display: flex; flex-direction: column; animation: dialog-in .16s ease-out; }
+  dialog::backdrop { background: rgba(12, 14, 20, .45); backdrop-filter: blur(2px); }
+  @keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(.985); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }
+  .dialog-form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+  .dialog-head { padding: 22px 24px 4px; flex-shrink: 0; }
+  dialog h2 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+  .dialog-sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .dialog-body { padding: 16px 24px 8px; overflow-y: auto; min-height: 0; flex: 1; }
+  dialog .actions {
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0;
+    padding: 14px 24px 18px; border-top: 1px solid var(--border); background: var(--surface);
+  }
+  dialog .actions .spacer { flex: 1; }
+  dialog label { display: block; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  dialog input, dialog select {
+    width: 100%; padding: 0; border: 0; height: 40px;
+    font-size: 14px; background: transparent; color: var(--text);
+  }
+  dialog input:focus-visible, dialog select:focus-visible { outline: none; }
+  .envelope { border: 1px solid var(--border-strong); border-radius: var(--radius-md); overflow: hidden; margin-bottom: 12px; }
+  .field-row { display: flex; align-items: center; gap: 10px; padding: 0 12px; border-top: 1px solid var(--border); }
+  .field-row:first-child { border-top: 0; }
+  .field-row:focus-within { background: var(--surface-2); box-shadow: inset 2px 0 0 var(--accent); }
+  .field-row label { width: 58px; flex-shrink: 0; }
+  dialog textarea {
+    width: 100%; min-height: 14rem; padding: 12px 14px; border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md); font-size: 14px; line-height: 1.55; background: var(--surface); color: var(--text); resize: vertical;
+  }
+  dialog textarea:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+  #compose-form.dragover { background: var(--accent-soft); }
+
+  .review-envelope {
+    display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; padding: 12px 14px;
+    border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); margin-bottom: 12px;
+  }
+  .review-field { display: contents; }
+  .review-field .review-label { font-size: 12.5px; color: var(--muted); font-weight: 500; padding-top: 1px; }
+  .review-field .review-value { font-size: 13.5px; font-weight: 550; white-space: pre-wrap; word-break: break-word; }
+  .review-body {
+    white-space: pre-wrap; word-break: break-word; font-size: 14px; line-height: 1.6;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 14px 16px; max-height: 42vh; overflow-y: auto;
+  }
+  .review-context {
+    font-size: 12.5px; color: var(--text-2); background: var(--accent-soft);
+    border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 12px; white-space: pre-wrap; line-height: 1.5;
+    max-height: 26vh; overflow-y: auto;
+  }
+  .review-status {
+    font-size: 13px; color: var(--warning); background: color-mix(in srgb, var(--warning) 10%, transparent);
+    border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 12px; line-height: 1.5;
+  }
+  #review-dialog { width: min(720px, 94vw); }
+
+  /* Outbound activity */
+  #outbound-dialog { width: min(860px, 94vw); }
+  .outbound-section { margin-bottom: 22px; }
+  .outbound-section:last-of-type { margin-bottom: 8px; }
+  .outbound-section h3 {
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted);
+    margin: 0 0 4px; font-weight: 700;
+  }
+  .outbound-section .section-note, .section-note { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; line-height: 1.5; }
+  .outbound-empty {
+    font-size: 13px; color: var(--muted); padding: 14px; text-align: center;
+    border: 1px dashed var(--border-strong); border-radius: var(--radius-md);
+  }
+  .outbound-row {
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 12px 14px; margin-bottom: 8px; background: var(--surface); box-shadow: var(--shadow-xs);
+  }
+  .outbound-row.attention { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: var(--danger-soft); }
+  .outbound-row.sent-row { background: var(--surface-2); box-shadow: none; }
+  .outbound-row .row-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+  .outbound-row .row-subject { font-weight: 600; font-size: 13.5px; word-break: break-word; flex: 1; min-width: 0; margin-left: 4px; }
+  .outbound-row .row-age { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .outbound-row .row-addr { font-size: 12.5px; color: var(--muted); word-break: break-word; }
+  .outbound-row .row-preview {
+    font-size: 13px; color: var(--text-2); margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm);
+    background: var(--surface-2); white-space: pre-wrap; word-break: break-word; line-height: 1.5;
+  }
+  .outbound-row .row-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .outbound-row .row-error { font-size: 12.5px; color: var(--danger); margin-top: 8px; word-break: break-word; font-weight: 500; }
+  .outbound-row .row-note { font-size: 12.5px; color: var(--text-2); margin-top: 6px; line-height: 1.5; }
+
+  .pill {
+    display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap; line-height: 1.35;
+    background: var(--hover); border: 1px solid transparent; color: var(--muted);
+  }
+  .pill.status-draft { color: var(--accent); background: var(--accent-soft); }
+  .pill.status-sending { color: var(--warning); background: color-mix(in srgb, var(--warning) 12%, transparent); }
+  .pill.status-failed { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+  .pill.status-sent { color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }
+  .pill.stale { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); background: transparent; }
+  .pill.proposal-state { background: var(--surface); color: var(--mailbox-sam-accent); }
+
+  /* Responsive ------------------------------------------------------- */
+  @media (max-width: 1240px) {
+    #sam-panel {
+      position: absolute; top: 0; right: 0; bottom: 0; z-index: 6;
+      width: min(380px, 92%); box-shadow: var(--shadow-lg);
+    }
+    .mailbox-owner .mailbox-owner-email { display: none; }
+  }
+  @media (max-width: 1080px) {
+    :root { --rail-width: 64px; --list-width: 320px; }
+    #rail { align-items: center; padding: 14px 8px 12px; }
+    .brand { padding: 4px 0 14px; }
+    .brand-name, .rail-label, .rail-item .label, .filter-tab .label, .btn-compose .label, .nav-count { display: none; }
+    .btn-compose { width: 40px; min-height: 40px; padding: 0; }
+    .rail-item, .filter-tab { width: 44px; justify-content: center; padding: 0; min-height: 40px; }
+    #mailbox-filter { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    #outbound-btn { margin-top: 8px; padding-top: 0; }
+    #outbound-count { position: absolute; top: 2px; right: 0; min-width: 17px; height: 17px; font-size: 10px; padding: 0 4px; }
+    .composer-hint { display: none; }
+  }
+  @media (max-width: 720px) {
+    .app { flex-direction: column; }
+    #rail {
+      width: 100%; flex-direction: row; align-items: center; gap: 2px; padding: 6px 8px;
+      overflow-x: auto; overflow-y: hidden; flex-shrink: 0;
+    }
+    .brand { padding: 0 6px 0 2px; }
+    .brand-mark { width: 30px; height: 30px; }
+    #mailbox-filter { flex-direction: row; overflow-x: auto; margin: 0 0 0 4px; padding: 0; border: 0; }
+    .filter-tab { width: auto; padding: 0 10px; min-height: 34px; }
+    .filter-tab .label { display: inline; }
+    .filter-tab .mb-dot, .filter-tab svg { display: none; }
+    .rail-spacer { min-height: 0; min-width: 4px; }
+    .rail-item { width: 38px; min-height: 38px; }
+    #outbound-btn { margin-top: 0; }
+    .btn-compose { order: 10; width: 38px; min-height: 38px; margin: 0 0 0 4px; }
+    #logout-btn { order: 11; }
+    main { margin: 0; border-radius: 0; border: 0; border-top: 1px solid var(--border); box-shadow: none; }
+    #sidebar { position: absolute; inset: 0; width: 100%; transition: transform .2s ease; border-right: 0; }
+    #sidebar.hide-mobile { transform: translateX(-100%); }
+    #view { position: absolute; inset: 0; }
+    .back-btn { display: inline-flex; }
+    #thread-header { padding: 10px 12px; gap: 8px; min-height: 0; }
+    #thread-header .subj { font-size: 15px; }
+    .mailbox-owner { display: none; }
+    .sam-toggle .sam-hint { display: none; }
+    #messages { padding: 12px 10px 16px; }
+    .msg-head { padding: 12px 14px 0; }
+    .msg.collapsed .msg-head { padding-bottom: 12px; }
+    .msg-content { padding: 10px 14px 14px; }
+    .msg-addr { display: none; }
+    #composer { padding: 0 10px 10px; }
+    #sam-panel { width: 100%; }
+    .field-row label { width: 52px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+<nav id="rail" aria-label="Mail navigation">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+    </span>
+    <span class="brand-name"><strong>MailTandem</strong></span>
+  </div>
+  <button id="new-btn" class="btn btn-primary btn-compose" title="New message">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span class="label">New message</span>
+  </button>
+
+  <div class="rail-label">Mailboxes</div>
+  <div id="mailbox-filter" aria-label="Mailbox">
+    <button class="filter-tab active" data-filter="all" title="All mail">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+      <span class="label">All mail</span><span class="nav-count"></span>
+    </button>
+
+  </div>
+
+  <div class="rail-label">Workspace</div>
+  <button id="outbound-btn" class="rail-item" title="Outbound drafts and send activity">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+    <span class="label">Outbound</span>
+    <span id="outbound-count" aria-live="polite"></span>
+  </button>
+  <button id="operator-notes-btn" class="rail-item" title="Your messages to the assistant that are not linked to a conversation">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span class="label">Operator notes</span>
+  </button>
+  <div class="rail-spacer"></div>
+  <button id="logout-btn" class="rail-item" title="Sign out">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+    <span class="label">Sign out</span>
+  </button>
+</nav>
+<main>
+  <div id="sidebar">
+    <div class="list-head">
+      <h2 id="list-title">All mail</h2>
+      <span id="list-meta" aria-live="polite"></span>
+    </div>
+    <div id="search-bar" role="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="search-input" placeholder="Search all mail" aria-label="Search all mail" autocomplete="off" maxlength="200">
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+    <div id="search-status" aria-live="polite" hidden></div>
+    <div id="list"></div>
+  </div>
+  <div id="view"><div id="empty"><div class="empty-inner"><div class="empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></div><div class="empty-title">Select a conversation</div><div class="empty-sub">Pick a message from the list, or press <kbd>/</kbd> to search.</div></div></div></div>
+</main>
+</div>
+
+<dialog id="compose-dialog" aria-labelledby="compose-title">
+  <form id="compose-form" class="dialog-form">
+    <div class="dialog-head">
+      <h2 id="compose-title">New message</h2>
+      <p class="dialog-sub">You will see the exact message for review before anything is sent.</p>
+    </div>
+    <div class="dialog-body">
+      <div class="envelope">
+        <div class="field-row">
+          <label for="compose-from">From</label>
+          <select name="fromEmail" id="compose-from" required></select>
+        </div>
+        <div class="field-row">
+          <label for="compose-to">To</label>
+          <input name="to" id="compose-to" placeholder="name@example.com" type="email" required>
+        </div>
+        <div class="field-row">
+          <label for="compose-subject">Subject</label>
+          <input name="subject" id="compose-subject" placeholder="Subject" required>
+        </div>
+      </div>
+      <label for="compose-text" class="sr-only">Message</label>
+      <textarea name="text" id="compose-text" placeholder="Write your message…" required></textarea>
+      <div class="attachments compose-attachments"></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn ghost attach-btn" title="Attach files">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05 12.25 20.24a5 5 0 0 1-7.07-7.07l9.19-9.19a3 3 0 0 1 4.24 4.24L9.41 17.41a1 1 0 0 1-1.41-1.41l7.5-7.5"/></svg>
+        Attach
+      </button>
+      <span class="spacer"></span>
+      <button type="button" id="compose-cancel" class="btn">Cancel</button>
+      <button type="submit" class="btn btn-primary">Review &amp; Send</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="outbound-dialog" aria-labelledby="outbound-title">
+  <div class="dialog-head">
+    <h2 id="outbound-title">Outbound activity</h2>
+    <p class="dialog-sub">Drafts waiting for your approval, sends that need attention, and recent sent mail.</p>
+  </div>
+  <div class="dialog-body" id="outbound-body"></div>
+  <div class="actions">
+    <button type="button" id="outbound-close" class="btn">Close</button>
+  </div>
+</dialog>
+
+<dialog id="operator-notes-dialog" aria-labelledby="operator-notes-title">
+  <div class="dialog-head">
+    <h2 id="operator-notes-title">Operator notes</h2>
+    <p class="dialog-sub">Messages you sent to the assistant that are not attached to a conversation, with the assistant's answers. Nothing here is ever sent to anyone else.</p>
+  </div>
+  <div class="dialog-body" id="operator-notes-body"></div>
+  <div class="actions">
+    <button type="button" id="operator-notes-close" class="btn">Close</button>
+  </div>
+</dialog>
+
+<dialog id="review-dialog" aria-labelledby="review-title">
+  <div class="dialog-head">
+    <h2 id="review-title">Review before sending</h2>
+    <p class="dialog-sub">This is the exact message that will be sent. Nothing leaves until you click Approve &amp; Send.</p>
+  </div>
+  <div class="dialog-body">
+    <div class="review-status" id="review-status" hidden></div>
+    <div class="review-context" id="review-context" hidden></div>
+    <div class="review-envelope">
+      <div class="review-field"><div class="review-label">From</div><div class="review-value" id="review-from"></div></div>
+      <div class="review-field"><div class="review-label">To</div><div class="review-value" id="review-to"></div></div>
+      <div class="review-field"><div class="review-label">Subject</div><div class="review-value" id="review-subject"></div></div>
+    </div>
+    <div class="review-body" id="review-body" aria-label="Message"></div>
+    <div class="attachments" id="review-attachments"></div>
+  </div>
+  <div class="actions">
+    <button type="button" id="review-cancel" class="btn">Cancel</button>
+    <button type="button" id="review-approve" class="btn btn-primary">Approve &amp; Send</button>
+  </div>
+</dialog>
+
+<script>
+let activeThreadId = null;
+const MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024;
+const MAX_ATTACHMENTS_PER_MESSAGE = 6;
+const MAX_TOTAL_ATTACHMENT_BYTES = 12 * 1024 * 1024;
+
+async function api(path, opts = {}) {
+  const isFormData = opts.body instanceof FormData;
+  const headers = isFormData ? (opts.headers || {}) : { 'content-type': 'application/json', ...(opts.headers || {}) };
+  const res = await fetch(path, { ...opts, headers });
+  if (res.status === 401) {
+    // requireAuth marks whether this was a session that timed out vs. no
+    // session at all, so the login page can say why you're there instead of
+    // just silently reappearing.
+    const body = await res.json().catch(() => ({}));
+    location.href = body.expired ? '/login?expired=1' : '/login';
+    throw new Error('unauthorized');
+  }
+  return res;
+}
+
+/** Full date and time, used in tooltips and wherever the exact moment matters. */
+function fmtTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+/** Compact list timestamp: time today, weekday this week, date otherwise. */
+function fmtListTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const days = (now - d) / 86400000;
+  if (days > 0 && days < 6) return d.toLocaleDateString([], { weekday: 'short' });
+  if (d.getFullYear() === now.getFullYear()) return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+/** Message header timestamp: date and time, year only when it is not this year. */
+function fmtMsgTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const now = new Date();
+  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return `Today, ${time}`;
+  const opts = d.getFullYear() === now.getFullYear()
+    ? { weekday: 'short', month: 'short', day: 'numeric' }
+    : { year: 'numeric', month: 'short', day: 'numeric' };
+  return `${d.toLocaleDateString([], opts)}, ${time}`;
+}
+
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Escapes `s` and turns links into anchors: `[label](url)` (what the Worker
+// stores for HTML mail) shows only the label; a bare http(s) URL shows a
+// shortened form. Text is escaped piecewise, so nothing from the message is
+// ever interpreted as markup. Trailing sentence punctuation stays outside.
+function linkifyText(s) {
+  const anchor = (url, label) =>
+    `<a href="${escapeHtml(url)}" title="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
+  let out = '';
+  let last = 0;
+  for (const m of s.matchAll(/\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)|https?:\/\/[^\s<>"']+/gi)) {
+    out += escapeHtml(s.slice(last, m.index));
+    if (m[1] !== undefined) {
+      out += anchor(m[2], m[1]);
+      last = m.index + m[0].length;
+    } else {
+      const url = m[0].replace(/[.,;:!?)\]]+$/, '');
+      out += anchor(url, url.length > 60 ? url.slice(0, 50) + '…' : url);
+      last = m.index + url.length;
+    }
+  }
+  return out + escapeHtml(s.slice(last));
+}
+
+/** One-line plain preview of a message body, for collapsed message cards. */
+function plainSnippet(text, max = 160) {
+  const flat = String(text || '')
+    .replace(/\[([^\]\n]+)\]\((?:https?:\/\/|mailto:)[^\s)]+\)/gi, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return flat.length > max ? flat.slice(0, max) + '…' : flat;
+}
+
+const ICONS = {
+  sparkle: '<path d="M12 3.5 13.9 9l5.6 2-5.6 2L12 18.5 10.1 13 4.5 11l5.6-2z"/><path d="M19 3v3M17.5 4.5h3"/>',
+  trash: '<path d="M3 6h18"/><path d="M8 6V4.5A1.5 1.5 0 0 1 9.5 3h5A1.5 1.5 0 0 1 16 4.5V6"/><path d="M18.5 6 17.6 19.2A2 2 0 0 1 15.6 21H8.4a2 2 0 0 1-2-1.8L5.5 6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  back: '<path d="m15 18-6-6 6-6"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/>',
+};
+function icon(name, size = 16) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+}
+
+const AVATAR_COLORS = 8;
+function avatarColor(email) {
+  let hash = 0;
+  for (let i = 0; i < email.length; i++) hash = (hash * 31 + email.charCodeAt(i)) >>> 0;
+  return `var(--avatar-palette-${hash % AVATAR_COLORS})`;
+}
+
+function initialsFor(email) {
+  const name = (email || '?').split('@')[0];
+  const parts = name.split(/[._-]/).filter(Boolean);
+  const chars = parts.length >= 2 ? parts[0][0] + parts[1][0] : name.slice(0, 2);
+  return chars.toUpperCase();
+}
+
+function avatarHtml(email, sizeClass = '') {
+  return `<div class="avatar ${sizeClass}" style="--av:${avatarColor(email || '?')}" aria-hidden="true">${escapeHtml(initialsFor(email))}</div>`;
+}
+
+function mailboxMeta(address) {
+  const local = (address || '').split('@')[0] || 'mail';
+  if (address === agentAddress) return { key: 'sam', label: agentName };
+  const key = managedAddresses.find((mailbox) => mailbox !== agentAddress) === address ? 'info' : 'other';
+  return { key, label: local };
+}
+
+function attachmentIcon() {
+  return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05 12.25 20.24a5 5 0 0 1-7.07-7.07l9.19-9.19a3 3 0 0 1 4.24 4.24L9.41 17.41a1 1 0 0 1-1.41-1.41l7.5-7.5"/></svg>`;
+}
+
+function removeIcon() {
+  return `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
+}
+
+const EMPTY_VIEW_HTML = `<div id="empty"><div class="empty-inner"><div class="empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></div><div class="empty-title">Select a conversation</div><div class="empty-sub">Pick a message from the list, or press <kbd>/</kbd> to search.</div></div></div>`;
+
+/**
+ * Client-side mirror of the caps enforced in src/server.js (MAX_ATTACHMENT_BYTES,
+ * MAX_ATTACHMENTS_PER_MESSAGE, MAX_TOTAL_ATTACHMENT_BYTES) -- kept in sync by hand,
+ * there's no shared config between this static page and the server.
+ */
+function validateFiles(existing, incoming) {
+  const combined = [...existing, ...incoming];
+  if (combined.length > MAX_ATTACHMENTS_PER_MESSAGE) {
+    alert(`Up to ${MAX_ATTACHMENTS_PER_MESSAGE} attachments per message.`);
+    return null;
+  }
+  for (const f of incoming) {
+    if (f.size > MAX_ATTACHMENT_BYTES) {
+      alert(`"${f.name}" is larger than ${fmtSize(MAX_ATTACHMENT_BYTES)}.`);
+      return null;
+    }
+  }
+  const total = combined.reduce((s, f) => s + f.size, 0);
+  if (total > MAX_TOTAL_ATTACHMENT_BYTES) {
+    alert(`Attachments combined must be ${fmtSize(MAX_TOTAL_ATTACHMENT_BYTES)} or less.`);
+    return null;
+  }
+  return combined;
+}
+
+/** Wires up an attach button + drag-and-drop + chip rendering for one composer. Returns a getFiles() accessor. */
+function setupAttachmentPicker({ root, dropzone, attachBtn, chipContainer }) {
+  let files = [];
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.multiple = true;
+  input.style.display = 'none';
+  root.appendChild(input);
+
+  function render() {
+    chipContainer.innerHTML = '';
+    files.forEach((f, i) => {
+      const chip = document.createElement('span');
+      chip.className = 'attachment-chip pending';
+      chip.innerHTML = `${attachmentIcon()}<span class="fname">${escapeHtml(f.name)}</span><span class="fsize">${fmtSize(f.size)}</span>
+        <button type="button" class="remove-btn" title="Remove" aria-label="Remove ${escapeHtml(f.name)}">${removeIcon()}</button>`;
+      chip.querySelector('.remove-btn').addEventListener('click', () => {
+        files.splice(i, 1);
+        render();
+      });
+      chipContainer.appendChild(chip);
+    });
+  }
+
+  function addFiles(list) {
+    const incoming = Array.from(list);
+    if (!incoming.length) return;
+    const result = validateFiles(files, incoming);
+    if (result) { files = result; render(); }
+  }
+
+  attachBtn.addEventListener('click', () => input.click());
+  input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
+
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    addFiles(e.dataTransfer.files);
+  });
+
+  return { getFiles: () => files, reset: () => { files = []; render(); } };
+}
+
+let allThreads = [];
+let mailboxFilter = 'all';
+let managedAddresses = [];
+let agentAddress = "";
+let agentName = "Mail assistant";
+
+/** Loaded once at startup -- the server is still the authority; this list only drives the picker UI. */
+async function loadManagedAddresses() {
+  const res = await api('/api/managed-addresses');
+  if (!res.ok) return;
+  const body = await res.json();
+  managedAddresses = body.addresses || [];
+  agentAddress = body.agentAddress;
+  agentName = body.agentName;
+  const filter = document.getElementById('mailbox-filter');
+  const addresses = [agentAddress, ...managedAddresses.filter((address) => address !== agentAddress)];
+  for (const address of addresses.filter(Boolean)) {
+    const { key, label } = mailboxMeta(address);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'filter-tab';
+    button.dataset.filter = address;
+    button.title = address;
+    button.setAttribute('aria-label', address);
+    button.innerHTML = `<span class="mb-dot mailbox-${key}" aria-hidden="true"></span>
+      <span class="label">${escapeHtml(label)}</span><span class="nav-count"></span>`;
+    filter.append(button);
+  }
+}
+
+/** Fills a <select> with the managed identities, preselecting `preferred` when it's one of them. */
+function renderFromOptions(selectEl, preferred) {
+  selectEl.innerHTML = managedAddresses
+    .map((a) => `<option value="${escapeHtml(a)}"${a === preferred ? ' selected' : ''}>${escapeHtml(a)}</option>`)
+    .join('');
+}
+
+async function loadThreads() {
+  const res = await api('/api/threads');
+  const { threads } = await res.json();
+  allThreads = threads;
+  // In search mode the periodic refresh re-runs the search instead, so new
+  // mail and read state still show up without clobbering the results.
+  if (searchQuery) await runSearch();
+  else renderThreadList();
+}
+
+// Search state. searchResults is null until the current query has answered.
+let searchQuery = '';
+let searchResults = null;
+let searchTruncated = false;
+let searchError = '';
+let searchSeq = 0;
+let searchTimer = null;
+
+/** Server-side search over every conversation, honoring the mailbox tab. Stale responses are dropped. */
+async function runSearch() {
+  const q = searchQuery;
+  const seq = ++searchSeq;
+  const params = new URLSearchParams({ q, mailbox: mailboxFilter });
+  const res = await api('/api/search?' + params);
+  if (seq !== searchSeq || q !== searchQuery) return;
+  const body = await res.json().catch(() => ({}));
+  searchResults = res.ok ? (body.threads || []) : [];
+  searchTruncated = res.ok && Boolean(body.truncated);
+  searchError = res.ok ? '' : 'Search failed: ' + (body.error || 'unknown error');
+  renderThreadList();
+}
+
+function setSearchStatus(text) {
+  const el = document.getElementById('search-status');
+  el.textContent = text || '';
+  el.hidden = !text;
+}
+
+function onSearchInput() {
+  clearTimeout(searchTimer);
+  const q = document.getElementById('search-input').value.trim();
+  if (q.length < 2) {
+    searchSeq++;
+    searchQuery = '';
+    searchResults = null;
+    setSearchStatus(q ? 'Type at least 2 characters' : '');
+    renderThreadList();
+    return;
+  }
+  searchTimer = setTimeout(() => {
+    searchQuery = q;
+    searchResults = null;
+    setSearchStatus('Searching...');
+    runSearch();
+  }, 250);
+}
+
+function snippetHtml(snippet) {
+  if (!snippet) return '';
+  return `<div class="snippet">${escapeHtml(snippet.before)}<mark>${escapeHtml(snippet.match)}</mark>${escapeHtml(snippet.after)}</div>`;
+}
+
+/**
+ * Unread counts per mailbox for the navigation rail, from the loaded inbox
+ * (the newest 200 conversations). Display only.
+ */
+function updateMailboxCounts() {
+  const counts = { all: 0 };
+  for (const t of allThreads) {
+    if (!t.unread) continue;
+    counts.all++;
+    counts[t.mailbox_address] = (counts[t.mailbox_address] || 0) + 1;
+  }
+  document.querySelectorAll('.filter-tab').forEach((b) => {
+    const el = b.querySelector('.nav-count');
+    if (el) el.textContent = counts[b.dataset.filter] ? String(counts[b.dataset.filter]) : '';
+  });
+  document.title = counts.all ? `(${counts.all}) MailTandem` : 'MailTandem';
+  return counts;
+}
+
+function activeFilterLabel() {
+  const btn = document.querySelector(`.filter-tab[data-filter="${CSS.escape(mailboxFilter)}"] .label`);
+  return btn ? btn.textContent : 'All mail';
+}
+
+/**
+ * Renders the conversation list: the normal inbox, or search results while a
+ * query is active. The mailbox tab filters the inbox client-side; for search
+ * it is sent to the server so the result limit applies after filtering.
+ */
+function renderThreadList() {
+  const list = document.getElementById('list');
+  const counts = updateMailboxCounts();
+  let threads;
+  if (searchQuery) {
+    if (searchResults === null) return; // still waiting for the first answer
+    threads = searchResults;
+    const n = threads.length;
+    setSearchStatus(searchError || (n === 0
+      ? `No conversations match "${searchQuery}"`
+      : `${n}${searchTruncated ? '+' : ''} conversation${n === 1 ? '' : 's'} match${n === 1 ? 'es' : ''}${searchTruncated ? ', showing the newest' : ''}`));
+  } else {
+    threads = mailboxFilter === 'all' ? allThreads : allThreads.filter((t) => t.mailbox_address === mailboxFilter);
+  }
+  document.getElementById('list-title').textContent = searchQuery ? 'Search results' : activeFilterLabel();
+  const unread = counts[mailboxFilter] || 0;
+  document.getElementById('list-meta').textContent = searchQuery ? '' : (unread ? `${unread} unread` : 'All caught up');
+  list.innerHTML = '';
+  if (!threads.length && !searchQuery) {
+    list.innerHTML = '<div class="list-empty">No conversations here yet.</div>';
+  }
+  for (const t of threads) {
+    const mailbox = mailboxMeta(t.mailbox_address);
+    const el = document.createElement('div');
+    el.className = 'thread-item mailbox-' + mailbox.key + (t.unread ? ' unread' : '') + (t.id === activeThreadId ? ' active' : '');
+    el.tabIndex = 0;
+    el.innerHTML = `${avatarHtml(t.counterpart_email)}
+      <div class="thread-main">
+        <div class="row1">
+          <span class="who-email">${escapeHtml(t.counterpart_email)}</span>
+          <span class="when" title="${escapeHtml(fmtTime(t.last_message_at))}">${escapeHtml(fmtListTime(t.last_message_at))}</span>
+        </div>
+        <div class="row2">
+          <span class="subj" title="${escapeHtml(t.subject_display)}">${escapeHtml(t.subject_display)}</span>
+          <span class="mailbox-tag mailbox-${mailbox.key}">${escapeHtml(mailbox.label)}</span>
+        </div>
+        ${searchQuery ? snippetHtml(t.snippet) : ''}
+      </div>
+      <button class="delete-btn" title="Delete conversation" aria-label="Delete conversation">${icon('trash', 15)}</button>`;
+    el.addEventListener('click', () => openThread(t.id));
+    el.addEventListener('keydown', (e) => {
+      if (e.target !== el || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      openThread(t.id);
+    });
+    el.querySelector('.delete-btn').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!confirm(`Delete the conversation with ${t.counterpart_email}, its unsent drafts, and assistant analysis? Attempted-send audit history is retained. This cannot be undone.`)) return;
+      const res = await api(`/api/threads/${t.id}`, { method: 'DELETE' });
+      if (res.ok) {
+        if (activeThreadId === t.id) {
+          activeThreadId = null;
+          document.getElementById('view').classList.remove('sam-open');
+          document.getElementById('view').innerHTML = EMPTY_VIEW_HTML;
+          document.getElementById('sidebar').classList.remove('hide-mobile');
+        }
+        await loadThreads();
+      } else {
+        const body = await res.json().catch(() => ({}));
+        alert('Could not delete conversation: ' + (body.error || 'unknown error'));
+      }
+    });
+    list.appendChild(el);
+  }
+}
+
+document.getElementById('mailbox-filter').addEventListener('click', (event) => {
+  const btn = event.target.closest('.filter-tab');
+  if (!btn) return;
+  mailboxFilter = btn.dataset.filter;
+  document.querySelectorAll('.filter-tab').forEach((b) => b.classList.toggle('active', b === btn));
+  document.getElementById('sidebar').classList.remove('hide-mobile');
+  if (searchQuery) runSearch();
+  else renderThreadList();
+});
+
+const searchInput = document.getElementById('search-input');
+searchInput.addEventListener('input', onSearchInput);
+searchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && searchInput.value) {
+    e.preventDefault();
+    searchInput.value = '';
+    onSearchInput();
+  }
+});
+// "/" focuses search, unless the operator is already typing somewhere.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const target = e.target;
+  if (target.closest && target.closest('input, textarea, select, [contenteditable], dialog[open]')) return;
+  e.preventDefault();
+  document.getElementById('sidebar').classList.remove('hide-mobile');
+  searchInput.focus();
+  searchInput.select();
+});
+
+// ---------------------------------------------------------------------------
+// Sam side panel. Sam's analysis and reply proposals are internal reference
+// material, so they live in a collapsible panel beside the conversation
+// instead of between the messages. Whether the panel is open is remembered in
+// this browser only; it is purely a display preference.
+// ---------------------------------------------------------------------------
+const SAM_PANEL_KEY = 'mailtandem.agentPanel';
+const samOverlayQuery = window.matchMedia('(max-width: 1240px)');
+
+function samPanelPreferred() {
+  try { return localStorage.getItem(SAM_PANEL_KEY) === 'open'; } catch { return false; }
+}
+
+function setSamPanel(open, { remember = true } = {}) {
+  const view = document.getElementById('view');
+  const toggle = document.getElementById('sam-toggle');
+  if (!toggle) { view.classList.remove('sam-open'); return; }
+  view.classList.toggle('sam-open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  if (remember) {
+    try { localStorage.setItem(SAM_PANEL_KEY, open ? 'open' : 'closed'); } catch { /* display preference only */ }
+  }
+}
+
+/** Opens the panel on one message's analysis and briefly highlights it. */
+function showSamItem(item) {
+  setSamPanel(true);
+  const details = item.querySelector('details.ai-analysis');
+  if (details) details.open = true;
+  item.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  item.classList.add('flash');
+  setTimeout(() => item.classList.remove('flash'), 1200);
+}
+
+/** Short status for a message's Sam work, shown on its chip and the header toggle. */
+function samHint(a) {
+  if (!a) return '';
+  if (a.state === 'pending' || a.state === 'processing') return 'analyzing';
+  if (a.state === 'failed') return 'analysis failed';
+  if (a.state !== 'analyzed') return '';
+  const status = a.replySuggestion ? a.replySuggestion.status : (a.proposedReply ? 'suggested' : '');
+  if (status === 'suggested') return 'reply proposed';
+  if (status === 'no_reply') return 'no reply needed';
+  if (status === 'pending') return 'drafting reply';
+  return '';
+}
+
+function hasSamContent(a) {
+  return Boolean(a) && ['pending', 'processing', 'failed', 'analyzed'].includes(a.state);
+}
+
+/** Sam analysis plus separate Phase 3A reply work product. Neither can send. */
+function renderAgentAnalysis(a, { open = false } = {}) {
+  if (!a) return '';
+  if (a.state === 'pending' || a.state === 'processing') {
+    return `<div class="ai-analysis ai-state"><span class="ai-spinner" aria-hidden="true"></span>Analyzing…</div>`;
+  }
+  if (a.state === 'failed') {
+    return `<div class="ai-analysis ai-state"><span class="ai-error">Analysis failed.</span></div>`;
+  }
+  if (a.state !== 'analyzed') return '';
+
+  // Historical tasks are deliberately not backfilled. If one already had a
+  // legacy proposed reply, keep displaying it; new work always comes from
+  // the dedicated persisted replySuggestion object.
+  const suggestion = a.replySuggestion || (a.proposedReply
+    ? { status: 'suggested', bodyText: a.proposedReply }
+    : null);
+  let replyBlock = '';
+  if (suggestion?.status === 'suggested') {
+    const latest = suggestion.latestRevision || { version: 1, bodyText: suggestion.bodyText };
+    const history = suggestion.revisions?.length > 1
+      ? `<details class="ai-revision-history"><summary>Previous versions (${suggestion.revisions.length - 1})</summary>${suggestion.revisions.slice(0, -1).map((revision) => `<div class="ai-revision"><div class="ai-reply-label">v${revision.version}</div><div class="ai-reply-text">${escapeHtml(revision.bodyText)}</div></div>`).join('')}</details>`
+      : '';
+    replyBlock = `<div class="ai-reply">
+      <div class="ai-reply-label">${icon('sparkle', 13)} Proposed reply · v${latest.version}${suggestion.draftedOnRequest ? ' · drafted on your request' : ''} <span class="pill proposal-state">${escapeHtml(suggestion.proposalState || 'Not sent')}</span></div>
+      <div class="ai-reply-text">${escapeHtml(latest.bodyText)}</div>
+      <div class="ai-reply-actions"><button type="button" class="btn btn-sam use-reply-btn">Use as reply</button></div>
+      ${history}
+    </div>`;
+  } else if (suggestion?.status === 'no_reply') {
+    replyBlock = `<div class="ai-reply"><div class="ai-reply-label">No reply needed</div></div>`;
+  } else if (suggestion?.status === 'failed') {
+    replyBlock = `<div class="ai-reply"><div class="ai-reply-label ai-error">Reply suggestion unavailable</div></div>`;
+  } else if (suggestion?.status === 'pending') {
+    replyBlock = `<div class="ai-reply"><div class="ai-reply-label">Preparing reply suggestion…</div></div>`;
+  }
+
+  const sender = [a.senderName, a.senderOrganization].filter(Boolean).join(', ') || a.senderDescription || 'Unknown';
+  const score = a.relevanceScore == null ? null : Math.max(0, Math.min(100, Number(a.relevanceScore) || 0));
+
+  // Only the newest analysis starts expanded; older ones stay folded. The hint
+  // keeps a proposed reply discoverable without expanding.
+  const hint = suggestion?.status === 'suggested' ? 'reply proposed'
+    : suggestion?.status === 'no_reply' ? 'no reply needed' : '';
+
+  return `<details class="ai-analysis"${open ? ' open' : ''}>
+    <summary><span class="ai-summary-title">${escapeHtml(a.category || 'Analysis')}</span>${hint ? `<span class="ai-summary-hint">${hint}</span>` : ''}</summary>
+    <p class="ai-summary-text">${escapeHtml(a.messageSummary || a.intentSummary || 'Not available')}</p>
+    ${replyBlock}
+    <dl>
+      <div><dt>Sender</dt><dd>${escapeHtml(sender)}</dd></div>
+      <div><dt>Category</dt><dd>${escapeHtml(a.category || 'Not available')}</dd></div>
+      <div><dt>Relevance</dt><dd>${score == null ? 'Not scored' : `${a.relevanceScore} / 100<span class="meter"><span style="width:${score}%"></span></span>`}</dd></div>
+      <div><dt>Assessment</dt><dd>${escapeHtml(a.relevanceReason || 'Not available')}</dd></div>
+    </dl>
+  </details>`;
+}
+
+function renderAttachments(attachments) {
+  if (!attachments || !attachments.length) return '';
+  const chips = attachments.map((a) => `
+    <a class="attachment-chip" href="/api/attachments/${a.id}" download="${escapeHtml(a.filename)}">
+      ${attachmentIcon()}
+      <span class="fname">${escapeHtml(a.filename)}</span>
+      <span class="fsize">${fmtSize(a.sizeBytes)}</span>
+    </a>`).join('');
+  return `<div class="attachments">${chips}</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Operator notes: email and Telegram replies to Sam's notifications.
+// Read-only. The server decides which conversation a note belongs to from the
+// notification the reply was correlated with; the browser only displays it.
+// ---------------------------------------------------------------------------
+function renderOperatorNote(note) {
+  const chips = (note.attachments || []).map((a) => `
+    <a class="attachment-chip" href="/api/operator-messages/${note.id}/attachments/${a.id}" download="${escapeHtml(a.filename)}">
+      ${attachmentIcon()}
+      <span class="fname">${escapeHtml(a.filename)}</span>
+      <span class="fsize">${fmtSize(a.sizeBytes)}</span>
+    </a>`).join('');
+  const details = [note.channel || 'Email', fmtTime(note.receivedAt), note.context, note.revisionStatus, note.acknowledgement].filter(Boolean).map(escapeHtml).join(' · ');
+  return `<div class="operator-note">
+    <div class="meta">Operator note · ${details}</div>
+    <div class="body">${escapeHtml(note.bodyText)}</div>
+    ${note.samReply ? `<div class="sam-reply">${escapeHtml(agentName)}: ${escapeHtml(note.samReply)}</div>` : ''}
+    ${chips ? `<div class="attachments">${chips}</div>` : ''}
+  </div>`;
+}
+
+/** The separate internal section shown after a conversation's transcript, or null when there are no notes. */
+function renderOperatorNotesSection(notes) {
+  if (!notes || !notes.length) return null;
+  const section = document.createElement('section');
+  section.className = 'operator-notes';
+  section.setAttribute('aria-label', 'Operator notes, internal');
+  section.innerHTML = `<div class="operator-notes-title">Operator notes <span class="pill">Internal · never sent</span></div>
+    ${notes.map(renderOperatorNote).join('')}`;
+  return section;
+}
+
+// ---------------------------------------------------------------------------
+// Review & Send draft requests (Phase 3B).
+//
+// Each Review & Send deliberately creates its own immutable outbound draft, so
+// the fix for repeated rapid clicks belongs here rather than in a server-side
+// deduplication rule that could not tell a double click apart from a genuinely
+// revised second draft. A button is claimed synchronously, before any await,
+// and the claim (not just the DOM `disabled` flag) is what a repeated click
+// tests -- so a programmatic click, an implicit form submit or a stray event
+// on a re-rendered control cannot start a second request either. The claim is
+// released when the request finishes: after the review dialog has opened, or
+// after a failure, which leaves the composer exactly as the operator left it.
+// A later deliberate click still creates a new draft: this is a debounce, not
+// deduplication.
+//
+// The block between the markers below is also loaded and executed directly by
+// test/review-send-single-flight.test.js.
+// ---------------------------------------------------------------------------
+// @review-request:start
+function claimReviewRequest(button) {
+  if (!button || button.dataset.reviewRequest === 'in-flight') return null;
+  const originalContent = button.innerHTML;
+  button.dataset.reviewRequest = 'in-flight';
+  button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  button.textContent = 'Preparing…';
+  return function release() {
+    delete button.dataset.reviewRequest;
+    button.disabled = false;
+    button.removeAttribute('aria-busy');
+    button.innerHTML = originalContent;
+  };
+}
+
+/**
+ * Runs one draft-creation request for `button` and hands the server's own
+ * draft representation to `onDraft`. Returns false without touching the
+ * network when a request from this button is already in flight.
+ */
+async function requestDraftReview({ button, path, failureLabel, buildForm, onDraft }) {
+  const release = claimReviewRequest(button);
+  if (!release) return false;
+  try {
+    const res = await api(path, { method: 'POST', body: buildForm() });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      alert('Could not prepare ' + failureLabel + ': ' + (body.error || 'unknown error'));
+      return false;
+    }
+    onDraft(body.draft);
+    return true;
+  } catch (error) {
+    if (error.message !== 'unauthorized') {
+      alert('Could not prepare ' + failureLabel + '. Please check your connection and try again.');
+    }
+    return false;
+  } finally {
+    release();
+  }
+}
+
+/** Reply composer half of the same flow; the composer is only ever cleared by onSent. */
+function prepareReplyReview({ threadId, button, textEl, fromEl, attachments, onSent }) {
+  const text = textEl.value.trim();
+  if (!text) return Promise.resolve(false);
+  return requestDraftReview({
+    button,
+    path: `/api/threads/${threadId}/reply`,
+    failureLabel: 'reply',
+    buildForm: () => {
+      const fd = new FormData();
+      fd.set('text', text);
+      fd.set('fromEmail', fromEl.value);
+      for (const f of attachments.getFiles()) fd.append('attachments', f);
+      return fd;
+    },
+    onDraft: (draft) => openReviewDialog(draft, { onSent }),
+  });
+}
+// @review-request:end
+
+/** Expands or collapses one message card in the conversation. */
+function setMessageCollapsed(card, collapsed) {
+  card.classList.toggle('collapsed', collapsed);
+  const head = card.querySelector('.msg-head');
+  if (head) head.setAttribute('aria-expanded', String(!collapsed));
+}
+
+async function openThread(id) {
+  activeThreadId = id;
+  const res = await api(`/api/threads/${id}`);
+  if (!res.ok) return;
+  const { thread, messages, operatorNotes } = await res.json();
+
+  const mailbox = mailboxMeta(thread.mailbox_address);
+  const samMessages = messages.filter((m) => hasSamContent(m.agentAnalysis));
+  const latestSam = samMessages[samMessages.length - 1] || null;
+  const latestHint = latestSam ? samHint(latestSam.agentAnalysis) : '';
+  const view = document.getElementById('view');
+  view.innerHTML = `
+    <div id="thread-header">
+      <button class="icon-btn ghost square back-btn" id="back-btn" title="Back to list" aria-label="Back to conversation list">${icon('back', 18)}</button>
+      <div class="titles">
+        <h2 class="subj" title="${escapeHtml(thread.subject_display)}">${escapeHtml(thread.subject_display)}</h2>
+        <div class="who">${avatarHtml(thread.counterpart_email, 'xs')}<span>${escapeHtml(thread.counterpart_email)}</span><span aria-hidden="true">·</span><span>${messages.length} message${messages.length === 1 ? '' : 's'}</span></div>
+      </div>
+      <div class="thread-actions">
+        <span class="mailbox-owner mailbox-${mailbox.key}" title="Conversation mailbox: ${escapeHtml(thread.mailbox_address)}">
+          <span class="mb-dot mailbox-${mailbox.key}" aria-hidden="true"></span>
+          <span class="mailbox-owner-label">${escapeHtml(mailbox.label)}</span>
+          <span class="mailbox-owner-email">${escapeHtml(thread.mailbox_address)}</span>
+        </span>
+        ${latestSam ? `<button type="button" class="btn sam-toggle" id="sam-toggle" aria-controls="sam-panel" aria-expanded="false" title="Show or hide assistant analysis">
+          ${icon('sparkle', 15)} ${escapeHtml(agentName)}${latestHint ? ` <span class="sam-hint">${escapeHtml(latestHint)}</span>` : ''}
+        </button>` : ''}
+      </div>
+    </div>
+    <div class="thread-body">
+      <div class="thread-main-col">
+        <div id="messages"></div>
+        <div id="composer">
+          <div class="composer-dropzone" id="reply-dropzone">
+            <div class="composer-card">
+              <div class="composer-from">
+                <label for="reply-from">From</label>
+                <select id="reply-from"></select>
+              </div>
+              <textarea id="reply-text" placeholder="Write a reply…" aria-label="Reply message"></textarea>
+              <div class="attachments reply-attachments"></div>
+              <div class="composer-toolbar">
+                <div class="left">
+                  <button type="button" class="btn ghost" id="reply-attach-btn" title="Attach files">${attachmentIcon()} Attach</button>
+                </div>
+                <div class="right">
+                  <span class="composer-hint">Nothing is sent until you approve it</span>
+                  <button id="reply-send" class="btn btn-primary">
+                    Review &amp; Send
+                    ${icon('send', 14)}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      ${latestSam ? `<aside id="sam-panel" aria-label="Assistant analysis, internal">
+        <div class="sam-panel-head">
+          <div class="sam-panel-title">
+            <span class="sam-badge">${icon('sparkle', 16)}</span>
+            <div><div class="t">${escapeHtml(agentName)}</div><div class="s">Internal analysis · never sent</div></div>
+          </div>
+          <button type="button" class="icon-btn ghost square" id="sam-close" title="Close" aria-label="Close assistant panel">${icon('x', 16)}</button>
+        </div>
+        <div id="sam-panel-body"></div>
+      </aside>` : ''}
+    </div>`;
+
+  document.getElementById('back-btn').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('hide-mobile');
+  });
+  document.getElementById('sidebar').classList.add('hide-mobile');
+
+  if (latestSam) {
+    document.getElementById('sam-toggle').addEventListener('click', () => {
+      setSamPanel(!view.classList.contains('sam-open'));
+    });
+    document.getElementById('sam-close').addEventListener('click', () => setSamPanel(false));
+  }
+  setSamPanel(Boolean(latestSam) && samPanelPreferred() && !samOverlayQuery.matches, { remember: false });
+
+  const msgsEl = document.getElementById('messages');
+  const samBody = document.getElementById('sam-panel-body');
+  // Long conversations open with older messages folded to one line each; the
+  // two newest stay expanded. Click a header to expand or fold it again.
+  const collapseBefore = messages.length > 4 ? messages.length - 2 : 0;
+  for (const [index, m] of messages.entries()) {
+    const div = document.createElement('article');
+    div.className = 'msg ' + m.direction + (m.send_error ? ' error' : '');
+    const senderName = m.direction === 'inbound' ? (m.from_name || m.from_email) : 'You';
+    const senderAddr = m.direction === 'inbound' && m.from_name ? m.from_email : '';
+    // Recipient/sending-mailbox line: "To:" only for inbound (to_email really
+    // is where it was received); outbound shows "From:" instead so a sent
+    // reply is never mislabeled as having been received by that mailbox.
+    const recipientLabel = m.direction === 'inbound' ? `To: ${m.to_email}` : `From: ${m.from_email}`;
+    const hint = hasSamContent(m.agentAnalysis) ? samHint(m.agentAnalysis) : '';
+    div.innerHTML = `<div class="msg-head" tabindex="0" aria-expanded="true">
+        ${avatarHtml(m.from_email, 'sm')}
+        <div class="msg-who">
+          <div class="msg-line1"><span class="msg-from">${escapeHtml(senderName)}</span>${senderAddr ? `<span class="msg-addr">&lt;${escapeHtml(senderAddr)}&gt;</span>` : ''}</div>
+          <div class="msg-line2 recipient">${escapeHtml(recipientLabel)}</div>
+          <div class="msg-snippet">${escapeHtml(plainSnippet(m.body_text))}</div>
+        </div>
+        <div class="msg-side">
+          ${hasSamContent(m.agentAnalysis) ? `<button type="button" class="sam-chip" title="Show assistant analysis of this message">${icon('sparkle', 12)} ${escapeHtml(agentName)}${hint ? `<span class="chip-hint"> · ${escapeHtml(hint)}</span>` : ''}</button>` : ''}
+          <time class="msg-time" datetime="${escapeHtml(m.created_at)}" title="${escapeHtml(fmtTime(m.created_at))}">${escapeHtml(fmtMsgTime(m.created_at))}</time>
+        </div>
+      </div>
+      <div class="msg-content">
+        ${m.send_error ? `<div class="msg-error">${icon('alert', 15)}<span>Send failed: ${escapeHtml(m.send_error)}</span></div>` : ''}
+        <div class="body">${m.direction === 'inbound' ? linkifyText(m.body_text) : escapeHtml(m.body_text)}</div>
+        ${renderAttachments(m.attachments)}
+      </div>`;
+    if (index < collapseBefore && !m.send_error) setMessageCollapsed(div, true);
+    const head = div.querySelector('.msg-head');
+    head.addEventListener('click', (e) => {
+      if (e.target.closest('button, a')) return;
+      setMessageCollapsed(div, !div.classList.contains('collapsed'));
+    });
+    head.addEventListener('keydown', (e) => {
+      if (e.target !== head || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      setMessageCollapsed(div, !div.classList.contains('collapsed'));
+    });
+    msgsEl.appendChild(div);
+    if (hasSamContent(m.agentAnalysis)) {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = renderAgentAnalysis(m.agentAnalysis, { open: m === latestSam });
+      const analysisEl = wrap.firstElementChild;
+      // Each analysis goes into the Sam panel, newest first, labelled with the
+      // message it belongs to; the chip on the message card jumps to it.
+      const samItem = document.createElement('section');
+      samItem.className = 'sam-item';
+      samItem.innerHTML = `<div class="sam-item-meta"><span class="who">${escapeHtml(m.from_name || m.from_email)}</span><span aria-hidden="true">·</span><span title="${escapeHtml(fmtTime(m.created_at))}">${escapeHtml(fmtListTime(m.created_at))}</span>${m === latestSam ? '<span class="pill">Latest</span>' : ''}</div>`;
+      samItem.appendChild(analysisEl);
+      samBody.prepend(samItem);
+      div.querySelector('.sam-chip').addEventListener('click', () => showSamItem(samItem));
+      // "Use as reply" copies Sam's persisted suggestion into the operator's own
+      // composer and nothing else. It does not create an outbound_drafts row,
+      // does not approve, and cannot reach SMTP -- a real draft is only ever
+      // created when the operator deliberately clicks "Review & Send" below,
+      // and sending still needs an explicit "Approve & Send" after that.
+      const useReplyBtn = analysisEl.querySelector('.use-reply-btn');
+      if (useReplyBtn) {
+        useReplyBtn.addEventListener('click', () => {
+          const replyText = document.getElementById('reply-text');
+          const draftText = analysisEl.querySelector('.ai-reply-text');
+          if (!replyText || !draftText) return;
+
+          // Never silently discard something the operator already typed.
+          if (replyText.value.trim() && replyText.value.trim() !== draftText.textContent.trim()
+              && !confirm("Replace what you have written with the assistant's proposed reply?")) {
+            return;
+          }
+
+          replyText.value = draftText.textContent;
+
+          // The reply keeps this thread's owning mailbox identity (Sam or
+          // Info); using Sam's text never changes who the message is from.
+          const fromSelect = document.getElementById('reply-from');
+          if (fromSelect && !fromSelect.value) fromSelect.value = thread.mailbox_address;
+
+          // Where the panel floats over the conversation, get it out of the way.
+          if (samOverlayQuery.matches) setSamPanel(false, { remember: false });
+
+          const composer = document.getElementById('composer');
+          if (composer) composer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          replyText.focus();
+          // Cursor at the end, so the operator can keep typing/editing
+          // immediately -- the text stays fully editable.
+          replyText.setSelectionRange(replyText.value.length, replyText.value.length);
+
+          const original = useReplyBtn.textContent;
+          useReplyBtn.textContent = 'Copied to reply. Edit before sending.';
+          useReplyBtn.classList.add('copied');
+          setTimeout(() => {
+            if (!useReplyBtn.isConnected) return;
+            useReplyBtn.textContent = original;
+            useReplyBtn.classList.remove('copied');
+          }, 2500);
+        });
+      }
+    }
+  }
+  const notesSection = renderOperatorNotesSection(operatorNotes);
+  if (notesSection) msgsEl.appendChild(notesSection);
+  // Open at the top of the newest message rather than the very bottom, so a
+  // long last email reads from its beginning.
+  const cards = msgsEl.querySelectorAll('.msg');
+  const lastCard = cards[cards.length - 1];
+  msgsEl.scrollTop = lastCard ? Math.max(0, lastCard.offsetTop - 16) : 0;
+
+  renderFromOptions(document.getElementById('reply-from'), thread.mailbox_address);
+
+  const replyAttachments = setupAttachmentPicker({
+    root: document.getElementById('composer'),
+    dropzone: document.getElementById('reply-dropzone'),
+    attachBtn: document.getElementById('reply-attach-btn'),
+    chipContainer: document.querySelector('.reply-attachments'),
+  });
+
+  document.getElementById('reply-send').addEventListener('click', (event) => {
+    const textEl = document.getElementById('reply-text');
+    prepareReplyReview({
+      threadId: id,
+      button: event.currentTarget,
+      textEl,
+      fromEl: document.getElementById('reply-from'),
+      attachments: replyAttachments,
+      onSent: async () => {
+        textEl.value = '';
+        replyAttachments.reset();
+        await openThread(id);
+        await loadThreads();
+      },
+    });
+  });
+
+  await loadThreads();
+}
+
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  await api('/api/logout', { method: 'POST' });
+  location.href = '/login';
+});
+
+const dialog = document.getElementById('compose-dialog');
+const composeAttachments = setupAttachmentPicker({
+  root: document.getElementById('compose-form'),
+  dropzone: document.getElementById('compose-form'),
+  attachBtn: document.querySelector('.attach-btn'),
+  chipContainer: document.querySelector('.compose-attachments'),
+});
+
+document.getElementById('new-btn').addEventListener('click', () => {
+  renderFromOptions(document.getElementById('compose-from'), managedAddresses[0]);
+  dialog.showModal();
+});
+document.getElementById('compose-cancel').addEventListener('click', () => dialog.close());
+document.getElementById('compose-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const form = e.target;
+  // Same single-flight guard as the reply composer; the form is only ever
+  // reset by onSent, so a failed request keeps everything the operator typed.
+  requestDraftReview({
+    button: form.querySelector('button[type="submit"]'),
+    path: '/api/compose',
+    failureLabel: 'message',
+    buildForm: () => {
+      const fd = new FormData();
+      fd.set('fromEmail', form.fromEmail.value);
+      fd.set('to', form.to.value);
+      fd.set('subject', form.subject.value);
+      fd.set('text', form.text.value);
+      for (const f of composeAttachments.getFiles()) fd.append('attachments', f);
+      return fd;
+    },
+    onDraft: (draft) => {
+      dialog.close();
+      openReviewDialog(draft, {
+        onSent: async (result) => {
+          form.reset();
+          composeAttachments.reset();
+          await loadThreads();
+          if (result.threadId) await openThread(result.threadId);
+        },
+      });
+    },
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Review & Approve: the single UI path to POST /api/outbound/:id/approve,
+// which is in turn the only server-side path that can reach SMTP (see
+// src/outbound.js). Every reply/compose "Review & Send" click lands here
+// first -- there is no button anywhere that sends without going through
+// this dialog and an explicit "Approve & Send" click.
+// ---------------------------------------------------------------------------
+const reviewDialog = document.getElementById('review-dialog');
+let pendingReviewDraft = null;
+let pendingReviewOnSent = null;
+
+/**
+ * Attachment chips in the review dialog link to the bytes actually stored
+ * with this draft (GET /api/outbound/:id/attachments/:attachmentId), so the
+ * operator can open the real file being approved rather than trusting a
+ * filename and size. Never re-reads the original browser upload.
+ */
+function fmtAttachmentList(draft) {
+  const attachments = draft.attachments;
+  if (!attachments || !attachments.length) return '';
+  return `<div class="attachments">${attachments.map((a) =>
+    `<a class="attachment-chip" href="/api/outbound/${draft.id}/attachments/${a.id}" download="${escapeHtml(a.filename)}" title="Download the exact stored file">
+      ${attachmentIcon()}
+      <span class="fname">${escapeHtml(a.filename)}</span>
+      <span class="fsize">${fmtSize(a.sizeBytes)}</span>
+    </a>`
+  ).join('')}</div>`;
+}
+
+/**
+ * Renders a review from an authoritative server-side draft representation.
+ * `draft` must always come from the server (the create response, or GET
+ * /api/outbound/:id when reopening) -- never from reconstructed page state.
+ * Approval still echoes the server's own content_hash back, and the server
+ * re-verifies it against stored content either way.
+ */
+function openReviewDialog(draft, { onSent }) {
+  pendingReviewDraft = draft;
+  pendingReviewOnSent = onSent;
+
+  document.getElementById('review-from').textContent = draft.fromLabel || draft.fromEmail;
+  document.getElementById('review-to').textContent = draft.toEmail;
+  document.getElementById('review-subject').textContent = draft.subject;
+  document.getElementById('review-body').textContent = draft.bodyText;
+  document.getElementById('review-attachments').innerHTML = fmtAttachmentList(draft);
+
+  // A reopened row may have left 'draft' in another tab since the list was
+  // fetched. The server refuses to approve it regardless -- this just stops
+  // the UI from offering an action that cannot succeed.
+  const approvable = draft.status === 'draft';
+  const statusEl = document.getElementById('review-status');
+  statusEl.hidden = approvable;
+  statusEl.textContent = approvable ? '' : `${draft.statusLabel}. This message was already submitted for sending and cannot be approved again; sending it again requires a new draft.`;
+  const approveBtn = document.getElementById('review-approve');
+  approveBtn.hidden = !approvable;
+
+  const contextEl = document.getElementById('review-context');
+  if (draft.threadContext) {
+    const ctx = draft.threadContext;
+    contextEl.hidden = false;
+    contextEl.textContent = `Replying in: "${ctx.subjectDisplay}" with ${ctx.counterpartEmail}`
+      + (ctx.lastInboundSnippet ? `\n\nMost recent message from them:\n${ctx.lastInboundSnippet}` : '');
+  } else {
+    contextEl.hidden = true;
+    contextEl.textContent = '';
+  }
+
+  reviewDialog.showModal();
+}
+
+/**
+ * Reopens a pending draft from the PERSISTED server-side record rather than
+ * from anything the page still has in memory -- this is what makes a draft
+ * reviewable after a page refresh or a closed modal.
+ */
+async function openDraftReview(draftId, { onSent }) {
+  const res = await api(`/api/outbound/${draftId}`);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    alert('Could not open this draft: ' + (body.error || 'unknown error'));
+    return;
+  }
+  openReviewDialog(body.draft, { onSent });
+}
+
+document.getElementById('review-cancel').addEventListener('click', () => {
+  reviewDialog.close();
+});
+
+// Also clears state when the native Escape key closes the dialog.
+reviewDialog.addEventListener('close', () => {
+  pendingReviewDraft = null;
+  pendingReviewOnSent = null;
+});
+
+document.getElementById('review-approve').addEventListener('click', async () => {
+  if (!pendingReviewDraft) return;
+  const draft = pendingReviewDraft;
+  const onSent = pendingReviewOnSent;
+  const approveBtn = document.getElementById('review-approve');
+  const originalText = approveBtn.textContent;
+  approveBtn.disabled = true;
+  approveBtn.textContent = 'Sending…';
+  try {
+    const res = await api(`/api/outbound/${draft.id}/approve`, {
+      method: 'POST',
+      body: JSON.stringify({ contentHash: draft.contentHash }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      alert('Send failed: ' + (body.error || 'unknown error'));
+      reviewDialog.close();
+      return;
+    }
+    reviewDialog.close();
+    if (onSent) await onSent(body);
+  } catch (error) {
+    if (error.message !== 'unauthorized') alert('Could not complete the send. Please check your connection before trying again.');
+  } finally {
+    approveBtn.disabled = false;
+    approveBtn.textContent = originalText;
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Outbound activity: pending approvals, attempted sends needing attention,
+// and a short recent-sent tail. Read-only over GET /api/outbound plus two
+// deliberate operator actions (reopen a review, discard a never-attempted
+// draft). The server decides what each row allows -- this panel only renders
+// what it is told and asks for confirmation before discarding.
+// ---------------------------------------------------------------------------
+const outboundDialog = document.getElementById('outbound-dialog');
+let outboundActivity = { pending: [], needsAttention: [], recentlySent: [] };
+
+function fmtAge(iso) {
+  if (!iso) return '';
+  const ms = Date.now() - new Date(iso).getTime();
+  if (!Number.isFinite(ms)) return '';
+  const mins = Math.floor(ms / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
+
+async function refreshOutboundActivity() {
+  const res = await api('/api/outbound');
+  if (!res.ok) return;
+  outboundActivity = await res.json();
+
+  const badge = document.getElementById('outbound-count');
+  const waiting = outboundActivity.pending.length;
+  const attention = outboundActivity.needsAttention.length;
+  badge.textContent = String(waiting + attention);
+  badge.classList.toggle('show', waiting + attention > 0);
+  badge.title = `${waiting} awaiting approval, ${attention} needing attention`;
+
+  if (outboundDialog.open) renderOutboundPanel();
+}
+
+function outboundRowHeader(row) {
+  const mailbox = mailboxMeta(row.fromEmail);
+  const staleTag = row.stale ? `<span class="pill stale">Stale</span>` : '';
+  return `<div class="row-top">
+      <span class="pill mailbox-tag mailbox-${mailbox.key}">${escapeHtml(mailbox.label)}</span>
+      <span class="pill">${escapeHtml(row.kind)}</span>
+      <span class="pill status-${escapeHtml(row.status)}">${escapeHtml(row.statusLabel)}</span>
+      ${staleTag}
+      <span class="row-subject">${escapeHtml(row.subject)}</span>
+      <span class="row-age">${escapeHtml(fmtAge(row.createdAt))}</span>
+    </div>
+    <div class="row-addr">From ${escapeHtml(row.fromEmail)} &middot; To ${escapeHtml(row.toEmail)}${
+      row.attachmentCount ? ` &middot; ${row.attachmentCount} attachment${row.attachmentCount === 1 ? '' : 's'}` : ''
+    }</div>`;
+}
+
+function renderOutboundPanel() {
+  const { pending, needsAttention, recentlySent } = outboundActivity;
+  const body = document.getElementById('outbound-body');
+  body.innerHTML = `
+    <div class="outbound-section" id="section-pending">
+      <h3>Pending approval (${pending.length})</h3>
+      <p class="section-note">Saved drafts that have never been sent. Reopen one to review the exact stored message, or discard it.</p>
+      ${pending.length ? '' : '<div class="outbound-empty">Nothing is waiting for approval.</div>'}
+    </div>
+    <div class="outbound-section" id="section-attention">
+      <h3>Needs attention (${needsAttention.length})</h3>
+      <p class="section-note">These were already submitted to the mail provider, so they are kept as a record and are never retried automatically. To try again, write a new message and approve it.</p>
+      ${needsAttention.length ? '' : '<div class="outbound-empty">No failed or in-flight sends.</div>'}
+    </div>
+    <div class="outbound-section" id="section-sent">
+      <h3>Recently sent</h3>
+      ${recentlySent.length ? '' : '<div class="outbound-empty">Nothing sent yet.</div>'}
+    </div>`;
+
+  const pendingEl = document.getElementById('section-pending');
+  for (const row of pending) {
+    const el = document.createElement('div');
+    el.className = 'outbound-row';
+    el.innerHTML = `${outboundRowHeader(row)}
+      ${row.bodyPreview ? `<div class="row-preview">${escapeHtml(row.bodyPreview)}</div>` : ''}
+      <div class="row-actions">
+        <button type="button" class="btn btn-primary review-btn">Review &amp; Send</button>
+        <button type="button" class="btn btn-danger discard-btn">Discard</button>
+      </div>`;
+
+    el.querySelector('.review-btn').addEventListener('click', async () => {
+      outboundDialog.close();
+      await openDraftReview(row.id, {
+        onSent: async (result) => {
+          await Promise.all([loadThreads(), refreshOutboundActivity()]);
+          const target = (result && result.threadId) || activeThreadId;
+          if (target) await openThread(target);
+        },
+      });
+    });
+
+    el.querySelector('.discard-btn').addEventListener('click', async (e) => {
+      if (!confirm(`Discard this unsent draft to ${row.toEmail}?\n\nSubject: ${row.subject}\n\nIt has never been sent, so it will be deleted along with its attachments. This cannot be undone.`)) return;
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        const res = await api(`/api/outbound/${row.id}`, { method: 'DELETE' });
+        const resBody = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          alert('Could not discard this draft: ' + (resBody.error || 'unknown error'));
+        }
+        await refreshOutboundActivity();
+      } catch (error) {
+        if (error.message !== 'unauthorized') alert('Could not discard this draft. Please check your connection and try again.');
+      } finally {
+        if (btn.isConnected) btn.disabled = false;
+      }
+    });
+
+    pendingEl.appendChild(el);
+  }
+
+  const attentionEl = document.getElementById('section-attention');
+  for (const row of needsAttention) {
+    const el = document.createElement('div');
+    el.className = 'outbound-row attention';
+    const note = row.status === 'sending'
+      ? `Approved ${escapeHtml(fmtAge(row.sendAttemptedAt))} and handed to the mail provider, but the outcome was never confirmed${row.stale ? ' (this has been pending an unusually long time, most likely because the service restarted mid-send)' : ''}. It may or may not have been delivered, so it is deliberately not retried.`
+      : 'The provider rejected this message. It is kept as a record of the attempt and is never retried automatically.';
+    el.innerHTML = `${outboundRowHeader(row)}
+      ${row.sendError ? `<div class="row-error">${escapeHtml(row.sendError)}</div>` : ''}
+      <div class="row-note">${note}</div>
+      <div class="row-actions">
+        <button type="button" class="btn review-btn">View stored message</button>
+      </div>`;
+    el.querySelector('.review-btn').addEventListener('click', async () => {
+      outboundDialog.close();
+      await openDraftReview(row.id, { onSent: async () => { await refreshOutboundActivity(); } });
+    });
+    attentionEl.appendChild(el);
+  }
+
+  const sentEl = document.getElementById('section-sent');
+  for (const row of recentlySent) {
+    const el = document.createElement('div');
+    el.className = 'outbound-row sent-row';
+    el.innerHTML = `${outboundRowHeader(row)}
+      <div class="row-addr">Sent ${escapeHtml(fmtAge(row.sentAt))}${row.approvalChannel === 'telegram' ? ' &middot; approved in Telegram' : row.approvedBy ? ` &middot; approved by ${escapeHtml(row.approvedBy)}` : ''}</div>`;
+    sentEl.appendChild(el);
+  }
+}
+
+document.getElementById('outbound-btn').addEventListener('click', async () => {
+  await refreshOutboundActivity();
+  renderOutboundPanel();
+  outboundDialog.showModal();
+});
+document.getElementById('outbound-close').addEventListener('click', () => outboundDialog.close());
+
+const operatorNotesDialog = document.getElementById('operator-notes-dialog');
+document.getElementById('operator-notes-btn').addEventListener('click', async () => {
+  const res = await api('/api/operator-messages');
+  if (!res.ok) return;
+  const { operatorMessages } = await res.json();
+  document.getElementById('operator-notes-body').innerHTML = operatorMessages.length
+    ? operatorMessages.map(renderOperatorNote).join('')
+    : '<div class="outbound-empty">No operator notes outside a conversation.</div>';
+  operatorNotesDialog.showModal();
+});
+document.getElementById('operator-notes-close').addEventListener('click', () => operatorNotesDialog.close());
+
+loadManagedAddresses().then(loadThreads);
+refreshOutboundActivity();
+setInterval(() => {
+  loadThreads();
+  refreshOutboundActivity();
+}, 15000);
+</script>
+</body>
+</html>

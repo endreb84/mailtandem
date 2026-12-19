@@ -1,0 +1,78 @@
+// Copy to wrangler.jsonc, replace all resource names and vars, then follow docs/cloudflare.md.
+{
+  "name": "replace-with-worker-name",
+  "main": "inbound.js",
+  "compatibility_date": "2026-09-01",
+
+  // No HTTP surface: this Worker only has email(), queue() and scheduled()
+  // handlers.
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Persisted Workers Logs, so dead-letter, delivery-failure and
+  // reconciliation lines are still readable after the fact.
+  "observability": { "enabled": true },
+
+  "vars": {
+    "TOOL_URL": "https://inbox.example.test/inbound",
+    "MANAGED_ADDRESSES": "support@studio.example.test,assistant@studio.example.test",
+    "SPOOL_BUCKET_NAME": "replace-with-spool-bucket",
+    "DELIVERY_QUEUE_NAME": "replace-with-delivery-queue",
+    "DEAD_LETTER_QUEUE_NAME": "replace-with-dead-letter-queue"
+  },
+
+  // Private bucket (R2 buckets are private unless public access is enabled --
+  // never enable r2.dev or a custom domain on it). Must match SPOOL_BUCKET_NAME.
+  "r2_buckets": [
+    { "binding": "INBOUND_SPOOL", "bucket_name": "replace-with-spool-bucket" }
+  ],
+
+  // Hourly reconciliation safety net for pending/ objects whose R2
+  // notification never led to a delivery, and retry of unacknowledged
+  // dead-letter alerts. Keep it hourly: RECONCILE_INTERVAL_MS in spool.js
+  // assumes this cadence.
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+
+  "queues": {
+    // Used only by scheduled() to put small reconciliation references on the
+    // delivery queue. R2 notifications need no producer binding.
+    "producers": [
+      { "binding": "INBOUND_DELIVERY_QUEUE", "queue": "replace-with-delivery-queue" }
+    ],
+    "consumers": [
+      {
+        // Fed by the R2 object-create notification on pending/ (primary) and
+        // by scheduled() reconciliation references (safety net).
+        "queue": "replace-with-delivery-queue",
+        // Small, gently-paced batches: after an outage the backlog drains
+        // without stampeding the app.
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        "max_concurrency": 2,
+        // RETRY PROFILE -- must match the Workers plan. The handler sets its
+        // own delay per message (1 min doubling to a 1 h cap), so:
+        //   Workers Free (retention fixed at 24 h): 20 retries ~= 15 h  <- committed default
+        //   Workers Paid (retention set to 7 days): 72 retries ~= 2.8 days
+        // A retry window longer than the queue's retention makes messages
+        // expire instead of reaching the dead-letter queue.
+        // retry_delay only applies if the handler itself crashes.
+        "max_retries": 20,
+        "retry_delay": 300,
+        "dead_letter_queue": "replace-with-dead-letter-queue"
+      },
+      {
+        // Dead-letter consumer: copies pending/<id>.eml to dead/<id>.eml.
+        // No DLQ of its own; if this ever exhausts, the pending/ object is
+        // still intact and reconciliation references it again within a day.
+        "queue": "replace-with-dead-letter-queue",
+        "max_batch_size": 10,
+        "max_batch_timeout": 30,
+        "max_concurrency": 1,
+        "max_retries": 10,
+        "retry_delay": 300
+      }
+    ]
+  }
+}

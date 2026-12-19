@@ -1,0 +1,27 @@
+services:
+  mailtandem:
+    build: .
+    init: true
+    restart: unless-stopped
+    env_file:
+      - path: ./mailtandem.env
+        format: raw
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3400"
+      DB_PATH: /var/lib/mailtandem/mailtandem.sqlite3
+    ports:
+      - "127.0.0.1:3400:3400"
+    volumes:
+      - mailtandem-data:/var/lib/mailtandem
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3400/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  mailtandem-data:
