@@ -48,17 +48,37 @@ instance is running. Check data and message history before switching traffic.
 
 ## Upgrade
 
-Back up first. Check out the chosen release, review the configuration example
-and build and start it with `docker compose up -d --build --wait`. SQLite
-migrations run on startup. For a native install, stop the service, update the
-source, run `npm ci --omit=dev` and restart. Roll back using the prior release
-and its compatible backup. Reconcile any mail received or sent after the
-backup before using it as a live mailbox.
+Back up first. Check out the chosen release in the existing installation
+directory, keep the same Compose project name, and review the configuration
+example for changes. Preserve `mailtandem.env` and local overrides. For a
+prebuilt image, run `docker compose pull` and then
+`docker compose up -d --wait`. Compose uses the version pinned in
+`compose.yaml` by default. To select a different published tag, set
+`MAILTANDEM_VERSION` in the shell or in Compose's `.env` file before running
+both commands. `latest` follows the approved stable GitHub release.
+
+For a [Docker source build](configuration.md#build-from-source-with-docker),
+use the build override and run `docker compose build` followed by
+`docker compose up -d --wait`. For a native install, stop the service,
+update the source, run `npm ci --omit=dev` and restart.
+
+SQLite migrations run on startup. Roll back using the prior release and its
+compatible backup. Reconcile any mail received or sent after the backup before
+using it as a live mailbox.
 
 On an upgrade from a build that did not bind sender display names to approvals,
 create and review new copies of pending web drafts. Start a new Telegram
 confirmation for any still-active proposal. Review uncertain outbound sends
 against SMTP records before approving a replacement.
+
+## Publish a container release
+
+Push the release tag after updating the version in the Compose file and quick
+start. GitHub Actions tests the tagged commit before building and pushing the
+versioned image. Verify that image before publishing the stable GitHub release
+and marking it as latest. Publishing the release promotes the already-built
+image to `latest`. A prerelease tag can publish a versioned image and its
+GitHub release leaves `latest` alone.
 
 ## Delivery failures
 

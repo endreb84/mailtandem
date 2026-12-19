@@ -1,0 +1,5 @@
+services:
+  mailtandem:
+    image: mailtandem:local
+    build: .
+    pull_policy: never

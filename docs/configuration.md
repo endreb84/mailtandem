@@ -5,6 +5,21 @@ MailTandem runs as one Node.js process with one SQLite database. Use Node.js
 Keep `mailtandem.env` readable only by the operator. Values use raw syntax
 with no surrounding quotes, including the password hash and display-name JSON.
 
+## Build from source with Docker
+
+From a source checkout, use the build override and build the local image.
+
+```bash
+export COMPOSE_FILE=compose.yaml:compose.build.yaml
+docker compose build
+```
+
+In the [Docker quick start](../README.md#getting-started), skip
+`docker compose pull` and use the same credential and startup commands.
+Keep `COMPOSE_FILE` set in any shell where you manage this installation. If
+you use a local `compose.override.yaml` for context or other settings, append
+`:compose.override.yaml` to `COMPOSE_FILE` so Compose loads it last.
+
 ## Native installation
 
 ```bash

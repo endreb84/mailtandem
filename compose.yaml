@@ -1,6 +1,6 @@
 services:
   mailtandem:
-    build: .
+    image: ghcr.io/endreb84/mailtandem:${MAILTANDEM_VERSION:-1.0.0}
     init: true
     restart: unless-stopped
     env_file:

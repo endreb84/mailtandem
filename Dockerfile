@@ -5,6 +5,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 FROM alpine:3.25
+LABEL org.opencontainers.image.source="https://github.com/endreb84/mailtandem"
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3400 DB_PATH=/var/lib/mailtandem/mailtandem.sqlite3
 RUN apk upgrade --no-cache && apk add --no-cache ca-certificates libstdc++ libatomic \

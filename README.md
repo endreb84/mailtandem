@@ -82,15 +82,17 @@ Cloudflare, SMTP, hosting, domains and OpenAI may have their own charges or usag
 
 ### 1. Download and configure
 
-Use Docker with Compose 2.30 or later. These credential commands use Bash and OpenSSL.
+Use Docker with Compose 2.30 or later. Compose defaults to the prebuilt
+`ghcr.io/endreb84/mailtandem:1.0.0` image. See the [MailTandem container package](https://github.com/endreb84/mailtandem/pkgs/container/mailtandem) for published tags.
+The credential commands use Bash and OpenSSL.
 
 ```bash
-git clone https://github.com/endreb84/mailtandem.git
+git clone --branch v1.0.0 https://github.com/endreb84/mailtandem.git
 cd mailtandem
 
 umask 077
 cp .env.example mailtandem.env
-docker compose build
+docker compose pull
 read -r -s -p 'Operator password: ' password
 printf '\n'
 password_hash=$(printf '%s' "$password" | docker compose run --rm --no-deps -T mailtandem node src/hash-password.js)
@@ -109,7 +111,14 @@ For a **local evaluation only**, use fictional addresses such as `support@studio
 docker compose up -d --wait
 ```
 
-Open [the local inbox](http://127.0.0.1:3400).
+For a local evaluation, open [the local inbox](http://127.0.0.1:3400).
+For a network-accessible installation, open the HTTPS URL you set up in the
+next step.
+
+The Compose project stores the database and attachments in the
+`mailtandem-data` named volume. Keep the same installation directory and
+Compose project name when upgrading, and follow the
+[backup and upgrade instructions](docs/operations.md).
 
 ### 3. Connect your services
 
@@ -151,6 +160,8 @@ npm test
 ```
 
 The test suite uses fictional fixtures and mocked providers. Contributions and issue reports are welcome. Please report security vulnerabilities privately rather than through public issues.
+
+To build the Docker image locally, use the [source build instructions](docs/configuration.md#build-from-source-with-docker).
 
 ## License
 
