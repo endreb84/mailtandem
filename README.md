@@ -8,6 +8,10 @@ MailTandem offers a different approach: receive mail through Cloudflare, bring y
 
 There is no MailTandem subscription or per-mailbox licensing fee. The application is open source under the MIT license. You bring your own server, domains and services, and pay for those according to their respective plans and usage.
 
+![MailTandem inbox with correspondence redacted](docs/images/mailtandem-inbox-redacted.png)
+
+*Privacy-redacted view of the interface, based on the original working installation.*
+
 ## Who is it for?
 
 - Independent developers and founders managing several products or websites.
